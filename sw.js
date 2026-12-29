@@ -1,4 +1,4 @@
-const CACHE_NAME = 'halide-pwa-v1';
+const CACHE_NAME = 'halide-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',

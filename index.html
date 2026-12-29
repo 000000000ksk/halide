@@ -120,8 +120,8 @@
 
     /* Recessed Lamp LED Pip */
     .led-pip {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 1px;
       background: #2C2F34;
       box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9);
@@ -289,6 +289,109 @@
       gap: 7px;
     }
 
+    .intake-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .intake-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .label-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      background: var(--surface-recess);
+      border: 1px solid #262A30;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+      border-radius: 1px;
+      color: var(--ink-engraved);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      outline: none;
+    }
+
+    .label-input::placeholder {
+      color: var(--ink-dim);
+    }
+
+    .label-input:focus {
+      border-color: #4A3926;
+    }
+
+    .cure-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-recess);
+      border: 1px solid var(--line-hair);
+      padding: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .cure-opt {
+      height: 28px;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-etched);
+      border-radius: 1px;
+    }
+
+    .cure-opt.is-active {
+      background: #1F2228;
+      color: var(--gauge-amber);
+      box-shadow: inset 0 1px 0 var(--edge-hi);
+    }
+
+    .patrone-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-engraved);
+      opacity: 0.85;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .patrone-unlock {
+      width: 40px;
+      min-height: 44px;
+      border-left: 1px solid var(--line-hair);
+      background: rgba(200, 40, 30, 0.08);
+      color: var(--safelight-ruby);
+      flex-shrink: 0;
+    }
+
+    .patrone-unlock:active {
+      background: var(--surface-recess);
+    }
+
+    .btn-sheet-save {
+      height: 36px;
+      padding: 0 10px;
+      background: linear-gradient(180deg, #21242A 0%, #15171B 100%);
+      border: 1px solid #323740;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 2px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-engraved);
+    }
+
+    .btn-sheet-save:active {
+      transform: translateY(1px);
+    }
+
     .seal-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -368,7 +471,6 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Ribbed Cassette Spool Endcap */
     .patrone-spool {
       width: 28px;
       background: linear-gradient(90deg, #090A0C 0%, #1A1D22 50%, #0D0E10 100%);
@@ -521,7 +623,6 @@
       letter-spacing: 0.1em;
     }
 
-    /* Recessed Darkroom Timer Readout */
     .tray-pct {
       font-family: var(--font-mono);
       font-size: 16px;
@@ -538,11 +639,11 @@
       border-radius: 1px;
     }
 
-    /* Chemical Bath Selector (Mechanical Detent Switches) */
+    /* 5-Bath Chemical Selector (Compact, zero-wrap) */
     .dev-selector {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
 
     .dev-tab {
@@ -554,28 +655,29 @@
       border-radius: 2px;
       flex-direction: column;
       gap: 2px;
-      padding: 4px;
+      padding: 4px 2px;
+      min-width: 0;
     }
 
     .dev-tab .dev-code {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9px;
       color: var(--ink-etched);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.06em;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .dev-tab .dev-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--ink-engraved);
     }
 
     .dev-tab.is-active {
       background: linear-gradient(180deg, #121316 0%, #191B1F 100%);
-      border-color: #46322F;
+      border-color: #4A322E;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
@@ -607,7 +709,6 @@
       justify-content: center;
     }
 
-    /* Soft Safelight Overhead Cast */
     .tray-stage::after {
       content: "";
       position: absolute;
@@ -622,7 +723,6 @@
       z-index: 2;
     }
 
-    /* Tray Rim Pour-Spout Notch (Top-Left Corner Detail) */
     .tray-spout {
       position: absolute;
       top: 0;
@@ -783,7 +883,6 @@
       letter-spacing: 0.1em;
     }
 
-    /* Frosted Acrylic Light Table Bezel */
     .contact-sheet {
       padding: 10px;
       background: radial-gradient(
@@ -811,7 +910,6 @@
       padding: 0 8px;
     }
 
-    /* Sprocket Holes letting frosted light table glow through */
     .sprockets {
       height: 16px;
       background-image: repeating-linear-gradient(
@@ -913,23 +1011,23 @@
       position: absolute;
       right: 3px;
       bottom: 3px;
-      width: 34px;
-      height: 34px;
-      background: rgba(11, 12, 14, 0.84);
+      width: 30px;
+      height: 30px;
+      background: rgba(11, 12, 14, 0.86);
       border: 1px solid #353942;
       color: var(--ink-engraved);
       border-radius: 1px;
       z-index: 4;
     }
 
-    /* Fountain-Pen Weighted Calligraphic Proof Ring */
+    /* Fountain-Pen Weighted Calligraphic Proof Ring (Cleanly framed inside .frame-window) */
     .ink-mark-svg {
       position: absolute;
-      inset: 14px 2px 2px 2px;
-      width: calc(100% - 4px);
-      height: calc(100% - 16px);
+      inset: 4px;
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
       pointer-events: none;
-      z-index: 3;
+      z-index: 2;
       overflow: visible;
     }
 
@@ -951,7 +1049,7 @@
       fill: var(--fountain-ink);
       stroke: var(--fountain-ink-deep);
       stroke-width: 0.6;
-      opacity: 0.94;
+      opacity: 0.92;
     }
 
     .ink-crop-ticks {
@@ -996,6 +1094,22 @@
     }
 
     .btn-export:active {
+      transform: translateY(1px);
+    }
+
+    .btn-share {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #21242A 0%, #15171B 100%);
+      border: 1px solid #323740;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 4px rgba(0, 0, 0, 0.75);
+      color: var(--ink-engraved);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-share:active {
       transform: translateY(1px);
     }
 
@@ -1191,6 +1305,19 @@
           </span>
           <span id="storage-badge">IDB READY</span>
         </div>
+        <div class="intake-options">
+          <div class="intake-row">
+            <input id="input-roll-label" class="label-input" type="text" maxlength="24" autocomplete="off" data-lpignore="true" placeholder="ROLL LABEL (例: RAINY PORT)">
+          </div>
+          <div class="intake-row">
+            <span class="mono" style="font-size:10px;color:var(--ink-etched)">熟成</span>
+            <div class="cure-switch" role="group" aria-label="熟成タイマー">
+              <button class="cure-opt is-active" type="button" data-cure="now">即現像</button>
+              <button class="cure-opt" type="button" data-cure="1h">1時間</button>
+              <button class="cure-opt" type="button" data-cure="morning">翌朝</button>
+            </div>
+          </div>
+        </div>
         <div class="seal-grid">
           <button id="btn-import-files" class="btn-seal is-primary" type="button">
             <svg class="ico" viewBox="0 0 24 24">
@@ -1251,6 +1378,14 @@
           <span class="dev-code"><span class="led-pip"></span>1B-ET</span>
           <span class="dev-name">銅版画</span>
         </button>
+        <button class="dev-tab" type="button" data-dev="RETRO-C41">
+          <span class="dev-code"><span class="led-pip"></span>C-41</span>
+          <span class="dev-name">写ルン</span>
+        </button>
+        <button class="dev-tab" type="button" data-dev="SEPIA-W2">
+          <span class="dev-code"><span class="led-pip"></span>S-TON</span>
+          <span class="dev-name">温黒調</span>
+        </button>
       </div>
 
       <div class="tray-stage">
@@ -1267,7 +1402,7 @@
         </div>
       </div>
 
-      <div id="tray-hint" class="tray-hint">TILT OR DRAG TO AGITATE</div>
+      <div id="tray-hint" class="tray-hint">ROCK TRAY OR DRAG TO AGITATE</div>
 
       <div class="tray-foot">
         <button id="btn-fix" class="btn-tray" type="button" disabled>
@@ -1300,7 +1435,16 @@
             <svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         </div>
-        <span id="contact-sel-count" class="contact-sel-count">MARK 00</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span id="contact-sel-count" class="contact-sel-count">MARK 00</span>
+          <button id="btn-sheet-export" class="btn-sheet-save" type="button" disabled>
+            <svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px">
+              <rect x="3" y="4" width="18" height="16"/>
+              <path d="M3 8h18M3 16h18"/>
+            </svg>
+            <span>シート保存</span>
+          </button>
+        </div>
       </div>
 
       <div id="contact-sheet" class="contact-sheet"></div>
@@ -1311,11 +1455,19 @@
         </button>
         <button id="btn-export" class="btn-export" type="button" disabled>
           <svg class="ico" viewBox="0 0 24 24">
-            <path d="M12 16V5"/>
-            <path d="M7 10l5-5 5 5"/>
+            <path d="M12 5v11"/>
+            <path d="M7 11l5 5 5-5"/>
             <path d="M4 19h16"/>
           </svg>
-          <span id="btn-export-label">原寸書き出し (00)</span>
+          <span id="btn-export-label">端末保存 (00)</span>
+        </button>
+        <button id="btn-share" class="btn-share" type="button" disabled>
+          <svg class="ico" viewBox="0 0 24 24">
+            <path d="M12 16V5"/>
+            <path d="M7 10l5-5 5 5"/>
+            <path d="M5 19h14"/>
+          </svg>
+          <span>共有</span>
         </button>
       </div>
     </section>
@@ -1363,11 +1515,19 @@
     <div class="viewer-bot">
       <button id="btn-viewer-export" class="btn-export" type="button">
         <svg class="ico" viewBox="0 0 24 24">
-          <path d="M12 16V5"/>
-          <path d="M7 10l5-5 5 5"/>
+          <path d="M12 5v11"/>
+          <path d="M7 11l5 5 5-5"/>
           <path d="M4 19h16"/>
         </svg>
-        <span>原寸保存</span>
+        <span>端末保存</span>
+      </button>
+      <button id="btn-viewer-share" class="btn-share" type="button">
+        <svg class="ico" viewBox="0 0 24 24">
+          <path d="M12 16V5"/>
+          <path d="M7 10l5-5 5 5"/>
+          <path d="M5 19h14"/>
+        </svg>
+        <span>共有</span>
       </button>
     </div>
   </div>
@@ -1379,27 +1539,14 @@
       'use strict';
 
       /* =====================================================================
-         1. Constants & Developer Recipes
+         1. Constants & 5 Chemical Developer Recipes
          ===================================================================== */
       const DEVELOPERS = {
-        'SILVER-HC': {
-          id: 'SILVER-HC',
-          code: 'D-76',
-          name: '銀塩',
-          paper: [234, 227, 213]
-        },
-        'CYANO-02': {
-          id: 'CYANO-02',
-          code: 'FE-CN',
-          name: '青写真',
-          paper: [239, 236, 228]
-        },
-        'COPPER-1B': {
-          id: 'COPPER-1B',
-          code: '1B-ET',
-          name: '銅版画',
-          paper: [231, 223, 206]
-        }
+        'SILVER-HC': { id: 'SILVER-HC', code: 'D-76',  name: '銀塩',   paper: [234, 227, 213] },
+        'CYANO-02':  { id: 'CYANO-02',  code: 'FE-CN', name: '青写真', paper: [239, 236, 228] },
+        'COPPER-1B': { id: 'COPPER-1B', code: '1B-ET', name: '銅版画', paper: [231, 223, 206] },
+        'RETRO-C41': { id: 'RETRO-C41', code: 'C-41',  name: '写ルン', paper: [239, 236, 227] },
+        'SEPIA-W2':  { id: 'SEPIA-W2',  code: 'S-TON', name: '温黒調', paper: [239, 230, 213] }
       };
 
       const ROOM_CODES = {
@@ -1639,7 +1786,7 @@
             if (!ac || !liquidGain || !liquidFilter) return;
             const v = Math.min(1, Math.max(0, velocity));
             const targetGain = v > 0.02 ? v * 0.065 : 0;
-            const targetFreq = 220 + v * 340;
+            const targetFreq = 210 + v * 360;
             liquidGain.gain.setTargetAtTime(targetGain, ac.currentTime, 0.06);
             liquidFilter.frequency.setTargetAtTime(targetFreq, ac.currentTime, 0.08);
           },
@@ -1669,7 +1816,6 @@
             const ac = ensureContext();
             if (!ac || !noiseBuffer) return;
             const now = ac.currentTime;
-            // Subtle fountain-pen nib glide on coated proof paper
             const src = ac.createBufferSource();
             src.buffer = noiseBuffer;
             const f = ac.createBiquadFilter();
@@ -1690,7 +1836,7 @@
       })();
 
       /* =====================================================================
-         4. Chemical Filter Engine (Shared by Work Canvas & Full-Res Export)
+         4. Chemical Filter Engine (5 Recipes, Shared by Tray & Full-Res Export)
          ===================================================================== */
       function computeRevealFactor(localD, lumaShadow) {
         if (localD <= 0.001) return 0;
@@ -1769,7 +1915,65 @@
             const p = i * 4;
             out[p] = r; out[p + 1] = g; out[p + 2] = b; out[p + 3] = 255;
           }
+        } else if (devId === 'RETRO-C41') {
+          // QuickSnap / disposable C-41 color negative: lifted emerald-teal shadows, warm cream highlights, subtle vignette & grain
+          const invW = 2 / w;
+          const invH = 2 / h;
+          for (let y = 0; y < h; y++) {
+            const ny = y * invH - 1;
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const nx = x * invW - 1;
+              const vig = 1 - Math.min(0.28, (nx * nx + ny * ny) * 0.14);
+              const i = row + x;
+              const p = i * 4;
+              const grain = (((i * 2246822519) >>> 24) / 255 - 0.5) * 14;
+
+              let r = srcRgba[p] / 255;
+              let g = srcRgba[p + 1] / 255;
+              let b = srcRgba[p + 2] / 255;
+
+              // Slight film desaturation + cross-cast
+              const l = lum[i];
+              r = l + (r - l) * 0.84;
+              g = l + (g - l) * 0.88;
+              b = l + (b - l) * 0.78;
+
+              // Soft S-curve & Fuji-style green shadow lift / warm highlight roll-off
+              r = Math.min(1, Math.max(0, 0.05 + r * 0.91 + l * 0.04));
+              g = Math.min(1, Math.max(0, 0.085 + g * 0.88 + (1 - l) * 0.035));
+              b = Math.min(1, Math.max(0, 0.075 + b * 0.82 - l * 0.03));
+
+              out[p]     = Math.min(255, Math.max(0, r * 255 * vig + grain));
+              out[p + 1] = Math.min(255, Math.max(0, g * 255 * vig + grain));
+              out[p + 2] = Math.min(255, Math.max(0, b * 255 * vig + grain));
+              out[p + 3] = 255;
+            }
+          }
+        } else if (devId === 'SEPIA-W2') {
+          // Archival warm-black sulfide sepia split tone
+          for (let i = 0; i < len; i++) {
+            const v = lum[i];
+            const s = 1 / (1 + Math.exp(-(v - 0.49) * 5.8));
+            const grain = (((i * 1597334677) >>> 24) / 255 - 0.5) * 0.038;
+            const t = Math.min(1, Math.max(0, s + grain));
+            let r, g, b;
+            if (t < 0.5) {
+              const k = t / 0.5;
+              r = 32 + (116 - 32) * k;
+              g = 23 + (87 - 23) * k;
+              b = 18 + (63 - 18) * k;
+            } else {
+              const k = (t - 0.5) / 0.5;
+              r = 116 + (pR - 116) * k;
+              g = 87 + (pG - 87) * k;
+              b = 63 + (pB - 63) * k;
+            }
+            const p = i * 4;
+            out[p] = r; out[p + 1] = g; out[p + 2] = b; out[p + 3] = 255;
+          }
         } else {
+          // SILVER-HC
           for (let i = 0; i < len; i++) {
             const v = lum[i];
             const s = 1 / (1 + Math.exp(-(v - 0.48) * 7.2));
@@ -1839,18 +2043,18 @@
 
           if (s.type === 'pylon') {
             const sky = g.createLinearGradient(0, 0, 0, s.h);
-            sky.addColorStop(0, '#1e242b');
-            sky.addColorStop(0.65, '#9ea8ad');
-            sky.addColorStop(1, '#e6e0d4');
+            sky.addColorStop(0, '#2a3c54');
+            sky.addColorStop(0.55, '#d69e6e');
+            sky.addColorStop(1, '#f0e2c8');
             g.fillStyle = sky;
             g.fillRect(0, 0, s.w, s.h);
 
-            g.fillStyle = '#f8f5ec';
+            g.fillStyle = '#fff5df';
             g.beginPath();
             g.arc(s.w * 0.72, s.h * 0.34, 58, 0, Math.PI * 2);
             g.fill();
 
-            g.fillStyle = '#2d3135';
+            g.fillStyle = '#242b33';
             g.beginPath();
             g.moveTo(0, s.h * 0.74);
             g.lineTo(s.w * 0.3, s.h * 0.67);
@@ -1893,12 +2097,12 @@
               g.lineWidth = 6;
             });
           } else if (s.type === 'bottle') {
-            g.fillStyle = '#181716';
+            g.fillStyle = '#1d1c1a';
             g.fillRect(0, 0, s.w, s.h);
             const shaft = g.createLinearGradient(0, 0, s.w, s.h * 0.8);
-            shaft.addColorStop(0, '#f2eee6');
-            shaft.addColorStop(0.55, '#8a857e');
-            shaft.addColorStop(1, '#181716');
+            shaft.addColorStop(0, '#f5efe0');
+            shaft.addColorStop(0.55, '#9d9382');
+            shaft.addColorStop(1, '#1d1c1a');
             g.fillStyle = shaft;
             g.beginPath();
             g.moveTo(s.w * 0.12, 0);
@@ -1908,12 +2112,12 @@
             g.closePath();
             g.fill();
 
-            g.fillStyle = '#252320';
+            g.fillStyle = '#382c22';
             g.fillRect(0, s.h * 0.72, s.w, s.h * 0.28);
-            g.fillStyle = '#c8c2b7';
+            g.fillStyle = '#d4c8b4';
             g.fillRect(0, s.h * 0.72, s.w, 6);
 
-            g.fillStyle = '#121211';
+            g.fillStyle = '#16342b';
             g.beginPath();
             g.roundRect(s.w * 0.36, s.h * 0.36, s.w * 0.28, s.h * 0.42, 26);
             g.fill();
@@ -1923,10 +2127,10 @@
             g.fillRect(s.w * 0.47, s.h * 0.22, 6, s.h * 0.12);
           } else if (s.type === 'coast') {
             const bg = g.createLinearGradient(0, 0, 0, s.h);
-            bg.addColorStop(0, '#dedbd2');
-            bg.addColorStop(0.45, '#b8bcc0');
-            bg.addColorStop(0.46, '#363b40');
-            bg.addColorStop(1, '#14171a');
+            bg.addColorStop(0, '#cad9e4');
+            bg.addColorStop(0.45, '#e8e2d5');
+            bg.addColorStop(0.46, '#2b475c');
+            bg.addColorStop(1, '#12212d');
             g.fillStyle = bg;
             g.fillRect(0, 0, s.w, s.h);
 
@@ -1939,7 +2143,7 @@
               g.lineTo(s.w * 0.92, py);
               g.stroke();
             }
-            g.fillStyle = '#141517';
+            g.fillStyle = '#181a1c';
             g.beginPath();
             g.moveTo(0, s.h * 0.58);
             g.lineTo(s.w * 0.62, s.h * 0.46);
@@ -1947,13 +2151,14 @@
             g.lineTo(0, s.h * 0.72);
             g.closePath();
             g.fill();
+            g.fillStyle = '#b9382c';
             g.fillRect(s.w * 0.57, s.h * 0.26, 26, s.h * 0.21);
             g.fillStyle = '#f8f6ee';
             g.fillRect(s.w * 0.58, s.h * 0.28, 10, 14);
           } else {
             g.fillStyle = '#ece8df';
             g.fillRect(0, 0, s.w, s.h);
-            g.fillStyle = '#141414';
+            g.fillStyle = '#17191c';
             g.beginPath();
             g.moveTo(0, 0);
             g.lineTo(s.w * 0.52, 0);
@@ -1965,7 +2170,7 @@
             for (let i = 0; i < 8; i++) {
               const x = s.w * (0.28 + i * 0.085);
               const y = s.h * (0.86 - i * 0.085);
-              g.fillStyle = i % 2 === 0 ? '#232220' : '#4a4743';
+              g.fillStyle = i % 2 === 0 ? '#2b2824' : '#58524b';
               g.fillRect(x, y, s.w - x, s.h * 0.085);
               g.fillStyle = '#d8d3c9';
               g.fillRect(x, y, s.w - x, 6);
@@ -1998,12 +2203,16 @@
         viewerFrameId: null,
         freshRollId: null,
         viewerUrl: null,
+        cureMode: 'now',
+        cureTimerId: 0,
         gyroEnabled: false,
+        gyroReceiving: false,
         gyroSupported: typeof window.DeviceOrientationEvent !== 'undefined'
       };
 
       const tray = {
         frameId: null,
+        loading: false,
         workW: 0,
         workH: 0,
         srcRgba: null,
@@ -2020,11 +2229,14 @@
         glintVx: 0,
         glintVy: 0,
         glintAlpha: 1,
+        // Real tray rocking physics (gyro tilt relative to resting posture)
+        baseBeta: null,
+        baseGamma: null,
+        tiltX: 0,
+        tiltY: 0,
         pointerDown: false,
         lastPx: 0,
         lastPy: 0,
-        lastBeta: null,
-        lastGamma: null,
         dirtyPixels: false,
         rafId: 0,
         lastTs: 0,
@@ -2041,21 +2253,22 @@
           'ico-sound-on', 'ico-sound-off', 'storage-badge',
           'room-rolls', 'room-tray', 'room-contact',
           'btn-import-files', 'btn-import-dir', 'btn-dummy-roll',
-          'input-files', 'input-dir', 'rolls-list',
+          'input-files', 'input-dir', 'input-roll-label', 'rolls-list',
           'btn-prev-frame', 'btn-next-frame', 'tray-frame-label', 'tray-pct',
           'tray-canvas', 'tray-fixed-badge', 'tray-empty', 'tray-hint',
           'btn-fix', 'btn-fix-label', 'btn-tray-next', 'btn-tray-next-label',
           'btn-contact-prev', 'btn-contact-next', 'contact-roll-name',
-          'contact-sel-count', 'contact-sheet', 'btn-clear-sel',
-          'btn-export', 'btn-export-label', 'shutter-curtain',
+          'contact-sel-count', 'btn-sheet-export', 'contact-sheet', 'btn-clear-sel',
+          'btn-export', 'btn-export-label', 'btn-share', 'shutter-curtain',
           'viewer-modal', 'viewer-meta', 'viewer-stage', 'viewer-img',
-          'btn-viewer-close', 'btn-viewer-export', 'toast'
+          'btn-viewer-close', 'btn-viewer-export', 'btn-viewer-share', 'toast'
         ];
         for (const id of ids) {
           dom[id] = document.getElementById(id);
         }
         dom.navTabs = Array.from(document.querySelectorAll('.nav-tab'));
         dom.devTabs = Array.from(document.querySelectorAll('.dev-tab'));
+        dom.cureOpts = Array.from(document.querySelectorAll('.cure-opt'));
       }
 
       /* =====================================================================
@@ -2126,6 +2339,12 @@
 
         if (roomName === 'tray') {
           ensureActiveRollSelection();
+          // Auto-connect gyro on Android Chrome (no permission prompt required)
+          if (state.gyroSupported && !state.gyroEnabled && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+            enableGyro(true);
+          }
+          tray.baseBeta = null;
+          tray.baseGamma = null;
           loadCurrentTrayFrame();
           startTrayLoop();
         } else {
@@ -2214,10 +2433,25 @@
             return;
           }
 
+          const nowMs = Date.now();
+          let unlockAt = 0;
+          if (state.cureMode === '1h') {
+            unlockAt = nowMs + 3600 * 1000;
+          } else if (state.cureMode === 'morning') {
+            const nextM = new Date(nowMs);
+            nextM.setDate(nextM.getDate() + 1);
+            nextM.setHours(7, 0, 0, 0);
+            unlockAt = nextM.getTime();
+          }
+          const rollLabel = (dom['input-roll-label'].value || '').trim().slice(0, 24);
+          dom['input-roll-label'].value = '';
+
           const roll = {
             id: rollId,
             number: rollNum,
-            createdAt: Date.now(),
+            label: rollLabel,
+            unlockAt,
+            createdAt: nowMs,
             frames
           };
           await StorageAdapter.saveRoll(roll);
@@ -2254,12 +2488,22 @@
           return;
         }
 
+        const nowMs = Date.now();
         for (const roll of state.rolls) {
           const devCount = roll.frames.filter((f) => f.developed).length;
           const total = roll.frames.length;
           const isDone = devCount === total;
-          const statusText = devCount === 0 ? 'SEALED' : (isDone ? 'DEVELOPED' : devCount + '/' + total + ' DEV');
-          const ledClass = isDone ? 'led-pip' : 'led-pip is-amber';
+          const isLocked = !isDone && roll.unlockAt && roll.unlockAt > nowMs;
+
+          let statusText = devCount === 0 ? 'SEALED' : (isDone ? 'DEVELOPED' : devCount + '/' + total + ' DEV');
+          let ledClass = isDone ? 'led-pip' : 'led-pip is-amber';
+          if (isLocked) {
+            const remMin = Math.max(1, Math.ceil((roll.unlockAt - nowMs) / 60000));
+            const h = Math.floor(remMin / 60);
+            const m = remMin % 60;
+            statusText = h > 0 ? ('LOCK ' + h + 'H' + pad2(m) + 'M') : ('LOCK ' + pad2(m) + 'M');
+            ledClass = 'led-pip is-ruby';
+          }
 
           const card = document.createElement('div');
           card.className = 'patrone-card' + (state.freshRollId === roll.id ? ' is-fresh' : '');
@@ -2270,19 +2514,40 @@
           const bodyBtn = document.createElement('button');
           bodyBtn.className = 'patrone-body';
           bodyBtn.type = 'button';
-          bodyBtn.innerHTML =
-            '<div class="patrone-top">' +
-              '<span class="patrone-id">ROLL #' + pad2(roll.number) + '</span>' +
-              '<span class="patrone-status' + (isDone ? ' is-done' : '') + '">' +
-                '<span class="' + ledClass + '"></span><span>' + statusText + '</span>' +
-              '</span>' +
-            '</div>' +
-            '<div class="patrone-meta">' +
-              '<span>' + pad2(total) + ' EXP</span>' +
-              '<span>' + formatStamp(roll.createdAt) + '</span>' +
-            '</div>';
+
+          const topDiv = document.createElement('div');
+          topDiv.className = 'patrone-top';
+          const idSpan = document.createElement('span');
+          idSpan.className = 'patrone-id';
+          idSpan.textContent = 'ROLL #' + pad2(roll.number);
+          const stSpan = document.createElement('span');
+          stSpan.className = 'patrone-status' + (isDone ? ' is-done' : '');
+          stSpan.innerHTML = '<span class="' + ledClass + '"></span>';
+          const stTxt = document.createElement('span');
+          stTxt.textContent = statusText;
+          stSpan.appendChild(stTxt);
+          topDiv.appendChild(idSpan);
+          topDiv.appendChild(stSpan);
+          bodyBtn.appendChild(topDiv);
+
+          if (roll.label) {
+            const lblDiv = document.createElement('div');
+            lblDiv.className = 'patrone-label';
+            lblDiv.textContent = roll.label;
+            bodyBtn.appendChild(lblDiv);
+          }
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'patrone-meta';
+          metaDiv.innerHTML = '<span>' + pad2(total) + ' EXP</span><span>' + formatStamp(roll.createdAt) + '</span>';
+          bodyBtn.appendChild(metaDiv);
 
           bodyBtn.addEventListener('click', () => {
+            if (roll.unlockAt && roll.unlockAt > Date.now()) {
+              const ud = new Date(roll.unlockAt);
+              showToast('CURING · UNLOCKS ' + pad2(ud.getHours()) + ':' + pad2(ud.getMinutes()));
+              return;
+            }
             state.activeRollId = roll.id;
             state.contactRollId = roll.id;
             const firstUndev = roll.frames.findIndex((f) => !f.developed);
@@ -2309,6 +2574,25 @@
 
           card.appendChild(spool);
           card.appendChild(bodyBtn);
+          if (isLocked) {
+            const unlockBtn = document.createElement('button');
+            unlockBtn.className = 'patrone-unlock';
+            unlockBtn.type = 'button';
+            unlockBtn.setAttribute('aria-label', '熟成ロック解除');
+            unlockBtn.innerHTML =
+              '<svg class="ico" viewBox="0 0 24 24">' +
+              '<rect x="5" y="11" width="14" height="9"/>' +
+              '<path d="M8 11V7a4 4 0 0 1 7.5-1.8"/>' +
+              '</svg>';
+            unlockBtn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              roll.unlockAt = 0;
+              await StorageAdapter.saveRoll(roll);
+              renderRollsList();
+              showToast('ROLL #' + pad2(roll.number) + ' UNLOCKED');
+            });
+            card.appendChild(unlockBtn);
+          }
           card.appendChild(delBtn);
           list.appendChild(card);
         }
@@ -2340,7 +2624,7 @@
       }
 
       /* =====================================================================
-         11. Room 2: Darkroom Tray & 60fps Chemical Reveal Engine
+         11. Room 2: Darkroom Tray & 60fps Liquid-Mass Gyro Engine
          ===================================================================== */
       function resizeTrayCanvas() {
         const canvas = dom['tray-canvas'];
@@ -2355,10 +2639,26 @@
         }
       }
 
+      function clearTrayImmediately() {
+        tray.loading = true;
+        tray.srcRgba = null;
+        tray.developed = null;
+        tray.lumaNorm = null;
+        tray.dirtyPixels = false;
+        tray.glintVx = 0;
+        tray.glintVy = 0;
+        resizeTrayCanvas();
+        const canvas = dom['tray-canvas'];
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#090A0C';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
       async function loadCurrentTrayFrame() {
         const roll = getActiveRoll();
         if (!roll || !roll.frames.length) {
           tray.frameId = null;
+          clearTrayImmediately();
           dom['tray-empty'].classList.add('is-visible');
           dom['tray-frame-label'].textContent = 'NO ROLL';
           dom['tray-pct'].textContent = '00%';
@@ -2369,26 +2669,39 @@
           return;
         }
 
+        // Synchronous wipe before async IndexedDB read -> ZERO previous-frame ghosting
+        clearTrayImmediately();
         dom['tray-empty'].classList.remove('is-visible');
+
         const frame = roll.frames[state.activeFrameIdx];
+        const targetFrameId = frame.id;
+        tray.frameId = targetFrameId;
+        tray.fixed = !!frame.developed;
+        tray.progress = frame.developed ? (frame.devLevel || 1) : 0;
+        tray.grid.fill(tray.progress);
+        tray.glintX = 0.5;
+        tray.glintY = 0.5;
+        tray.glintAlpha = tray.fixed ? 0 : 1;
+        tray.baseBeta = null;
+        tray.baseGamma = null;
+
         dom['tray-frame-label'].textContent = 'R#' + pad2(roll.number) + ' · ' + frame.code;
         dom['btn-prev-frame'].disabled = state.activeFrameIdx <= 0;
         dom['btn-next-frame'].disabled = state.activeFrameIdx >= roll.frames.length - 1;
 
         const devId = frame.developed ? frame.devId : state.selectedDev;
         state.selectedDev = devId;
-        updateDevTabsUI(frame.developed);
+        updateTrayControlsUI();
 
-        tray.frameId = frame.id;
-        tray.fixed = !!frame.developed;
-        tray.progress = frame.developed ? (frame.devLevel || 1) : 0;
-        tray.grid.fill(tray.progress);
-        tray.glintAlpha = tray.fixed ? 0 : 1;
-
-        const rec = await StorageAdapter.getOriginal(frame.id);
-        if (!rec || tray.frameId !== frame.id) return;
+        const rec = await StorageAdapter.getOriginal(targetFrameId);
+        if (!rec || tray.frameId !== targetFrameId) return;
 
         const bmp = await decodeBlob(rec.blob);
+        if (tray.frameId !== targetFrameId) {
+          if (typeof bmp.close === 'function') bmp.close();
+          return;
+        }
+
         const scale = Math.min(1, WORK_MAX_DIM / Math.max(bmp.width, bmp.height));
         const w = Math.max(64, Math.round(bmp.width * scale));
         const h = Math.max(64, Math.round(bmp.height * scale));
@@ -2414,6 +2727,7 @@
         tray.imgData = tray.offCtx.createImageData(w, h);
 
         recomputeDeveloperBuffer(devId);
+        tray.loading = false;
         tray.dirtyPixels = true;
         updateTrayControlsUI();
         renderTrayFrame(performance.now());
@@ -2456,7 +2770,7 @@
         if (tray.fixed) {
           dom['tray-hint'].textContent = (DEVELOPERS[state.selectedDev]?.code || 'D-76') + ' FIXED AT ' + pad2(pct) + '%';
         } else if (tray.progress < 0.02) {
-          dom['tray-hint'].textContent = 'TILT OR DRAG TO AGITATE';
+          dom['tray-hint'].textContent = state.gyroReceiving ? 'ROCK DEVICE TO AGITATE BATH' : 'ROCK TRAY OR DRAG TO AGITATE';
         } else if (tray.progress < 0.4) {
           dom['tray-hint'].textContent = 'DEVELOPING LATENT IMAGE...';
         } else {
@@ -2466,7 +2780,7 @@
       }
 
       function depositAgitation(normX, normY, amount, radiusCells) {
-        if (tray.fixed || !tray.frameId) return;
+        if (tray.fixed || !tray.frameId || tray.loading) return;
         const cx = normX * (GRID_W - 1);
         const cy = normY * (GRID_H - 1);
         const r2 = radiusCells * radiusCells;
@@ -2478,7 +2792,7 @@
           for (let gx = 0; gx < GRID_W; gx++) {
             const dx = gx - cx;
             const d2 = dx * dx + dy * dy;
-            let inc = amount * 0.16;
+            let inc = amount * 0.2;
             if (d2 < r2) {
               const falloff = 1 - Math.sqrt(d2) / radiusCells;
               inc += amount * falloff * 1.15;
@@ -2609,13 +2923,33 @@
           ctx.fillRect(ribPadX, ry + 2, cw - ribPadX * 2, 2);
         }
 
-        if (!tray.frameId || !tray.offCanvas) return;
+        if (!tray.frameId || tray.loading || !tray.offCanvas) return;
+
+        // Real liquid-mass spring physics driven by gyro tilt
+        if (!tray.fixed && !tray.pointerDown && state.gyroReceiving) {
+          const targetX = 0.5 + tray.tiltX * 0.48;
+          const targetY = 0.5 + tray.tiltY * 0.48;
+          const ax = (targetX - tray.glintX) * 14;
+          const ay = (targetY - tray.glintY) * 14;
+          tray.glintVx += ax * dt;
+          tray.glintVy += ay * dt;
+
+          const liquidSpeed = Math.hypot(tray.glintVx, tray.glintVy);
+          if (liquidSpeed > 0.035) {
+            depositAgitation(
+              Math.min(1, Math.max(0, tray.glintX)),
+              Math.min(1, Math.max(0, tray.glintY)),
+              Math.min(0.032, liquidSpeed * dt * 0.34),
+              9.5
+            );
+          }
+        }
 
         if (tray.dirtyPixels) {
           updatePaperPixels();
         }
 
-        const pad = Math.round(Math.min(cw, ch) * 0.085);
+        const pad = Math.round(Math.min(cw, ch) * 0.095);
         const availW = Math.max(40, cw - pad * 2);
         const availH = Math.max(40, ch - pad * 2);
         const scale = Math.min(availW / tray.workW, availH / tray.workH);
@@ -2625,7 +2959,7 @@
         const drawY = Math.round((ch - drawH) * 0.5);
         tray.paperRect = { x: drawX, y: drawY, w: drawW, h: drawH };
 
-        // Submerged print shadow in enamel bath
+        // Submerged print shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
         ctx.fillRect(drawX + 3, drawY + 4, drawW, drawH);
 
@@ -2637,17 +2971,18 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(drawX + 0.5, drawY + 0.5, drawW - 1, drawH - 1);
 
-        // Update liquid physics
+        // Integrate liquid motion & damping
         tray.glintX += tray.glintVx * dt;
         tray.glintY += tray.glintVy * dt;
-        tray.glintVx *= Math.pow(0.08, dt);
-        tray.glintVy *= Math.pow(0.08, dt);
-        tray.glintX = Math.min(1.1, Math.max(-0.1, tray.glintX));
-        tray.glintY = Math.min(1.1, Math.max(-0.1, tray.glintY));
+        const damp = state.gyroReceiving && !tray.pointerDown ? 0.14 : 0.08;
+        tray.glintVx *= Math.pow(damp, dt);
+        tray.glintVy *= Math.pow(damp, dt);
+        tray.glintX = Math.min(1.08, Math.max(-0.08, tray.glintX));
+        tray.glintY = Math.min(1.08, Math.max(-0.08, tray.glintY));
 
         const speed = Math.hypot(tray.glintVx, tray.glintVy);
         if (!tray.fixed) {
-          SoundEngine.updateLiquid(speed * 0.55);
+          SoundEngine.updateLiquid(speed * 0.65);
         }
 
         if (tray.fixed && tray.glintAlpha > 0) {
@@ -2662,9 +2997,9 @@
 
           const gx = drawX + tray.glintX * drawW;
           const gy = drawY + tray.glintY * drawH;
-          const bandR = Math.max(drawW, drawH) * 0.44;
+          const bandR = Math.max(drawW, drawH) * 0.46;
           const grad = ctx.createLinearGradient(gx - bandR, gy - bandR * 0.45, gx + bandR, gy + bandR * 0.45);
-          const a = 0.15 * tray.glintAlpha;
+          const a = 0.16 * tray.glintAlpha;
           grad.addColorStop(0, 'rgba(255, 242, 224, 0)');
           grad.addColorStop(0.45, 'rgba(255, 242, 224, ' + a.toFixed(3) + ')');
           grad.addColorStop(0.52, 'rgba(200, 40, 30, ' + (a * 0.55).toFixed(3) + ')');
@@ -2673,17 +3008,37 @@
           ctx.fillRect(drawX, drawY, drawW, drawH);
 
           // Meniscus surface ripple line
-          ctx.strokeStyle = 'rgba(255, 245, 230, ' + (0.24 * tray.glintAlpha).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(255, 245, 230, ' + (0.26 * tray.glintAlpha).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(drawX, gy);
-          ctx.quadraticCurveTo(gx, gy - Math.min(18, speed * 14), drawX + drawW, gy + (tray.glintVx * 8));
+          ctx.quadraticCurveTo(gx, gy - Math.min(20, speed * 16), drawX + drawW, gy + (tray.glintVx * 10));
           ctx.stroke();
           ctx.restore();
         } else if (tray.fixed) {
           ctx.strokeStyle = 'rgba(224, 138, 52, 0.52)';
           ctx.lineWidth = 1;
           ctx.strokeRect(drawX - 5, drawY - 5, drawW + 10, drawH + 10);
+        }
+
+        // Hairline 2-axis Spirit-Level Indicator at bottom of tray (shows live gyro rocking)
+        if (!tray.fixed && (state.gyroReceiving || state.gyroEnabled)) {
+          const trackW = Math.round(cw * 0.34);
+          const trackX = Math.round((cw - trackW) * 0.5);
+          const trackY = ch - 12;
+          ctx.strokeStyle = 'rgba(212, 208, 200, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(trackX, trackY);
+          ctx.lineTo(trackX + trackW, trackY);
+          // Center reticle mark
+          ctx.moveTo(cw * 0.5, trackY - 3);
+          ctx.lineTo(cw * 0.5, trackY + 3);
+          ctx.stroke();
+
+          const pipX = cw * 0.5 + tray.tiltX * (trackW * 0.46);
+          ctx.fillStyle = state.gyroReceiving ? '#E08A34' : '#4E5258';
+          ctx.fillRect(Math.round(pipX - 4), trackY - 2, 8, 4);
         }
       }
 
@@ -2708,37 +3063,41 @@
       }
 
       function handleOrientation(ev) {
-        if (state.activeRoom !== 'tray' || tray.fixed || !tray.frameId) return;
+        if (state.activeRoom !== 'tray') return;
         const beta = ev.beta;
         const gamma = ev.gamma;
         if (beta == null || gamma == null) return;
-        if (tray.lastBeta == null) {
-          tray.lastBeta = beta;
-          tray.lastGamma = gamma;
+
+        if (!state.gyroReceiving) {
+          state.gyroReceiving = true;
+          dom['btn-gyro'].classList.add('is-active');
+          dom['gyro-label'].textContent = 'GYRO ON';
+          updateTrayControlsUI();
+        }
+
+        if (tray.baseBeta == null) {
+          tray.baseBeta = beta;
+          tray.baseGamma = gamma;
           return;
         }
-        const dBeta = beta - tray.lastBeta;
-        const dGamma = gamma - tray.lastGamma;
-        tray.lastBeta = beta;
-        tray.lastGamma = gamma;
 
-        const mag = Math.hypot(dBeta, dGamma);
-        if (mag < 0.65) return;
+        // Gentle posture baseline adaptation so natural holding angle stays centered
+        tray.baseBeta += (beta - tray.baseBeta) * 0.012;
+        tray.baseGamma += (gamma - tray.baseGamma) * 0.012;
 
-        tray.glintVx += dGamma * 0.08;
-        tray.glintVy += dBeta * 0.08;
-        const nx = Math.min(1, Math.max(0, 0.5 + gamma / 60));
-        const ny = Math.min(1, Math.max(0, 0.5 + (beta - 35) / 60));
-        depositAgitation(nx, ny, Math.min(0.065, mag * 0.0085), 8);
+        const relX = (gamma - tray.baseGamma) / 22;
+        const relY = (beta - tray.baseBeta) / 22;
+        tray.tiltX = Math.max(-1, Math.min(1, relX));
+        tray.tiltY = Math.max(-1, Math.min(1, relY));
       }
 
-      async function enableGyro() {
+      async function enableGyro(silent) {
         if (!state.gyroSupported) return;
         try {
           if (typeof DeviceOrientationEvent.requestPermission === 'function') {
             const res = await DeviceOrientationEvent.requestPermission();
             if (res !== 'granted') {
-              showToast('GYRO DENIED · USE TOUCH');
+              if (!silent) showToast('GYRO DENIED · USE TOUCH');
               return;
             }
           }
@@ -2747,22 +3106,27 @@
             state.gyroEnabled = true;
             dom['btn-gyro'].classList.add('is-active');
             dom['gyro-label'].textContent = 'GYRO ON';
+          } else if (!silent) {
+            // Re-zero posture baseline on tap
+            tray.baseBeta = null;
+            tray.baseGamma = null;
+            showToast('GYRO ZEROED');
           }
         } catch (_) {
-          showToast('TOUCH MODE ACTIVE');
+          if (!silent) showToast('TOUCH MODE ACTIVE');
         }
       }
 
       function bindTrayPointers() {
         const c = dom['tray-canvas'];
         c.addEventListener('pointerdown', (ev) => {
-          if (tray.fixed || !tray.frameId) return;
+          if (tray.fixed || !tray.frameId || tray.loading) return;
           c.setPointerCapture(ev.pointerId);
           tray.pointerDown = true;
           tray.lastPx = ev.clientX;
           tray.lastPy = ev.clientY;
           if (!state.gyroEnabled && state.gyroSupported && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-            enableGyro();
+            enableGyro(true);
           }
           const rect = c.getBoundingClientRect();
           const nx = (ev.clientX - rect.left) / rect.width;
@@ -2773,7 +3137,7 @@
         });
 
         c.addEventListener('pointermove', (ev) => {
-          if (!tray.pointerDown || tray.fixed || !tray.frameId) return;
+          if (!tray.pointerDown || tray.fixed || !tray.frameId || tray.loading) return;
           const dx = ev.clientX - tray.lastPx;
           const dy = ev.clientY - tray.lastPy;
           tray.lastPx = ev.clientX;
@@ -2812,7 +3176,6 @@
         const mask = document.createElementNS(ns, 'mask');
         mask.setAttribute('id', maskId);
 
-        // Reveal path flowing counter-clockwise like a real fountain pen nib stroke
         const revealPath = document.createElementNS(ns, 'path');
         revealPath.setAttribute('class', 'ink-mask-stroke');
         revealPath.setAttribute('d', 'M 86 14 C 54 4, 14 14, 10 48 C 7 78, 42 92, 82 86 C 110 81, 118 52, 108 26 C 102 12, 84 8, 66 11');
@@ -2820,13 +3183,11 @@
         defs.appendChild(mask);
         svg.appendChild(defs);
 
-        // Subtle proof-sheet corner crop brackets
         const crops = document.createElementNS(ns, 'path');
         crops.setAttribute('class', 'ink-crop-ticks');
         crops.setAttribute('d', 'M 3 13 V 3 H 13 M 107 3 H 117 V 13 M 3 83 V 93 H 13 M 107 93 H 117 V 83');
         svg.appendChild(crops);
 
-        // Variable-width calligraphic ribbon (thin hair entry -> heavy weighted downstroke -> tapered exit tail)
         const ribbon = document.createElementNS(ns, 'path');
         ribbon.setAttribute('class', 'ink-ribbon-fill');
         ribbon.setAttribute('mask', 'url(#' + maskId + ')');
@@ -2855,8 +3216,9 @@
         const count = marked.length;
         dom['contact-sel-count'].textContent = 'MARK ' + pad2(count);
         dom['btn-export'].disabled = count === 0;
+        dom['btn-share'].disabled = count === 0;
         dom['btn-clear-sel'].disabled = count === 0;
-        dom['btn-export-label'].textContent = '原寸書き出し (' + pad2(count) + ')';
+        dom['btn-export-label'].textContent = '端末保存 (' + pad2(count) + ')';
       }
 
       function renderContactSheet() {
@@ -2868,6 +3230,7 @@
           dom['contact-roll-name'].textContent = 'NO ROLL';
           dom['btn-contact-prev'].disabled = true;
           dom['btn-contact-next'].disabled = true;
+          dom['btn-sheet-export'].disabled = true;
           const empty = document.createElement('div');
           empty.className = 'empty-slot';
           empty.innerHTML = '<span class="mono">NO CONTACT SHEET</span>';
@@ -2877,7 +3240,8 @@
         }
 
         const rIdx = state.rolls.findIndex((r) => r.id === roll.id);
-        dom['contact-roll-name'].textContent = 'ROLL #' + pad2(roll.number);
+        dom['contact-roll-name'].textContent = 'ROLL #' + pad2(roll.number) + (roll.label ? ' · ' + roll.label : '');
+        dom['btn-sheet-export'].disabled = !roll.frames.some((f) => f.developed);
         dom['btn-contact-prev'].disabled = rIdx <= 0;
         dom['btn-contact-next'].disabled = rIdx >= state.rolls.length - 1;
 
@@ -2911,12 +3275,16 @@
             img.alt = frame.code;
             win.appendChild(img);
 
+            // Fountain-pen proof ring sits cleanly inside the photo window (never overlapping 01A header)
+            const markSvg = buildFountainPenMarkSvg('inkmask_' + frame.id);
+            win.appendChild(markSvg);
+
             const expBtn = document.createElement('button');
             expBtn.className = 'frame-expand-btn';
             expBtn.type = 'button';
             expBtn.setAttribute('aria-label', '拡大鑑賞');
             expBtn.innerHTML =
-              '<svg class="ico" viewBox="0 0 24 24">' +
+              '<svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px">' +
               '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>' +
               '</svg>';
             expBtn.addEventListener('click', (ev) => {
@@ -2931,11 +3299,8 @@
             win.appendChild(sealed);
           }
 
-          const markSvg = buildFountainPenMarkSvg('inkmask_' + frame.id);
-
           cell.appendChild(head);
           cell.appendChild(win);
-          cell.appendChild(markSvg);
 
           cell.addEventListener('click', () => {
             if (!frame.developed) {
@@ -2985,6 +3350,147 @@
         return canvasToBlob(c, 'image/png', 1);
       }
 
+      async function exportContactSheetPng(roll) {
+        if (!roll || !roll.frames.length) return;
+        showToast('RENDERING CONTACT SHEET...');
+        try {
+          const cols = roll.frames.length <= 2 ? roll.frames.length : (roll.frames.length <= 4 ? 2 : 3);
+          const rows = Math.ceil(roll.frames.length / cols);
+          const sheetW = 1600;
+          const outerPad = 48;
+          const headH = 88;
+          const sprockH = 38;
+          const gap = 24;
+          const stripPadX = 28;
+          const cellW = Math.floor((sheetW - outerPad * 2 - stripPadX * 2 - gap * (cols - 1)) / cols);
+          const winH = Math.round(cellW * 0.75);
+          const cellH = winH + 40;
+          const stripH = sprockH * 2 + rows * cellH + (rows - 1) * gap + 24;
+          const sheetH = outerPad * 2 + headH + stripH;
+
+          const c = document.createElement('canvas');
+          c.width = sheetW;
+          c.height = sheetH;
+          const ctx = c.getContext('2d');
+
+          // Frosted darkroom light table backdrop
+          const bg = ctx.createRadialGradient(sheetW * 0.5, sheetH * 0.45, 80, sheetW * 0.5, sheetH * 0.5, sheetW * 0.75);
+          bg.addColorStop(0, '#242220');
+          bg.addColorStop(1, '#101113');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, sheetW, sheetH);
+
+          // Sheet header engraving
+          ctx.fillStyle = '#D4D0C8';
+          ctx.font = '700 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText('HALIDE  //  ROLL #' + pad2(roll.number) + (roll.label ? '  ·  ' + roll.label : ''), outerPad, outerPad + 34);
+          ctx.fillStyle = '#E08A34';
+          ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText(pad2(roll.frames.length) + ' EXP   ·   ' + formatStamp(roll.createdAt), outerPad, outerPad + 64);
+
+          // 35mm Film Strip base
+          const sy = outerPad + headH;
+          ctx.fillStyle = '#0A0A0B';
+          ctx.fillRect(outerPad, sy, sheetW - outerPad * 2, stripH);
+          ctx.strokeStyle = '#26292F';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(outerPad, sy, sheetW - outerPad * 2, stripH);
+
+          // Backlit sprocket perforations top & bottom
+          ctx.fillStyle = 'rgba(232, 224, 208, 0.28)';
+          for (let x = outerPad + 22; x < sheetW - outerPad - 32; x += 48) {
+            ctx.fillRect(x, sy + 12, 22, 14);
+            ctx.fillRect(x, sy + stripH - 26, 22, 14);
+          }
+
+          // Render each frame
+          for (let i = 0; i < roll.frames.length; i++) {
+            const frame = roll.frames[i];
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const cx = outerPad + stripPadX + col * (cellW + gap);
+            const cy = sy + sprockH + 12 + row * (cellH + gap);
+
+            ctx.fillStyle = '#111214';
+            ctx.fillRect(cx, cy, cellW, cellH);
+            ctx.strokeStyle = state.selectedFrameIds.has(frame.id) ? 'rgba(181, 31, 25, 0.7)' : '#24272D';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx, cy, cellW, cellH);
+
+            // Frame number & developer code
+            ctx.fillStyle = '#E08A34';
+            ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.fillText(frame.code, cx + 10, cy + 24);
+            ctx.fillStyle = '#7C8087';
+            ctx.textAlign = 'right';
+            ctx.fillText(frame.developed ? (DEVELOPERS[frame.devId]?.code || 'D-76') : 'SEALED', cx + cellW - 10, cy + 24);
+            ctx.textAlign = 'left';
+
+            const wx = cx + 10;
+            const wy = cy + 32;
+            const ww = cellW - 20;
+            const wh = winH - 6;
+            ctx.fillStyle = '#060607';
+            ctx.fillRect(wx, wy, ww, wh);
+
+            if (frame.developed) {
+              const fBlob = await renderFullResBlob(frame);
+              const bmp = await decodeBlob(fBlob);
+              const sc = Math.min(ww / bmp.width, wh / bmp.height);
+              const dw = Math.round(bmp.width * sc);
+              const dh = Math.round(bmp.height * sc);
+              const dx = wx + Math.round((ww - dw) * 0.5);
+              const dy = wy + Math.round((wh - dh) * 0.5);
+              ctx.drawImage(bmp, dx, dy, dw, dh);
+              if (typeof bmp.close === 'function') bmp.close();
+
+              // Bake weighted fountain-pen proof ring + corner crop marks if selected
+              if (state.selectedFrameIds.has(frame.id)) {
+                ctx.save();
+                ctx.translate(wx + 8, wy + 8);
+                const sx = (ww - 16) / 120;
+                const sy2 = (wh - 16) / 96;
+                const sMin = Math.min(sx, sy2);
+                ctx.translate(((ww - 16) - 120 * sMin) * 0.5, ((wh - 16) - 96 * sMin) * 0.5);
+                ctx.scale(sMin, sMin);
+
+                const cropP = new Path2D('M 3 13 V 3 H 13 M 107 3 H 117 V 13 M 3 83 V 93 H 13 M 107 93 H 117 V 83');
+                ctx.strokeStyle = 'rgba(181, 31, 25, 0.85)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke(cropP);
+
+                const inkP = new Path2D(
+                  'M 86.5 13.2 C 60 4.5, 22 9.5, 11.2 35 C 3.2 54, 11.5 79.5, 39 88.2 ' +
+                  'C 68 97.2, 105.5 85.5, 112.5 55.5 C 117.5 34, 106.5 15.5, 86 11.2 ' +
+                  'C 76.5 9.2, 68 10.2, 62.5 12.1 C 68.5 11.4, 77 11.2, 85.2 13.1 ' +
+                  'C 103.2 17.5, 112.2 34.5, 107.6 54.2 C 101.4 80.5, 67.5 90.8, 41.2 82.8 ' +
+                  'C 18.2 75.8, 10.8 54.2, 17.4 36.8 C 26.2 13.8, 60.5 7.4, 86.2 14.3 Z'
+                );
+                ctx.fillStyle = 'rgba(181, 31, 25, 0.92)';
+                ctx.fill(inkP);
+                ctx.strokeStyle = '#6B100D';
+                ctx.lineWidth = 0.7;
+                ctx.stroke(inkP);
+                ctx.restore();
+              }
+            } else {
+              ctx.fillStyle = '#4E5258';
+              ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('SEALED', wx + ww * 0.5, wy + wh * 0.5 + 6);
+              ctx.textAlign = 'left';
+            }
+          }
+
+          const outBlob = await canvasToBlob(c, 'image/png', 1);
+          triggerDownload(outBlob, 'HALIDE_R' + pad2(roll.number) + '_CONTACT.png');
+          showToast('CONTACT SHEET SAVED');
+        } catch (err) {
+          console.error(err);
+          showToast('SHEET EXPORT FAILED');
+        }
+      }
+
       function triggerDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2996,7 +3502,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       }
 
-      async function exportFrames(framesList, rollNum) {
+      async function exportFrames(framesList, rollNum, mode) {
         if (!framesList.length) return;
         showToast('RENDERING FULL-RES...');
         try {
@@ -3008,16 +3514,21 @@
             files.push(new File([blob], name, { type: 'image/png' }));
           }
 
-          if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
-            await navigator.share({ files, title: 'HALIDE Prints' });
-            showToast('SHARED ' + pad2(files.length) + ' PRINTS');
-            return;
+          if (mode === 'share') {
+            if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
+              await navigator.share({ files, title: 'HALIDE Prints' });
+              showToast('SHARED ' + pad2(files.length) + ' PRINTS');
+              return;
+            }
+            showToast('SHARE UNAVAILABLE · SAVED');
           }
 
-          for (const f of files) {
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            if (i > 0) await new Promise((r) => setTimeout(r, 220));
             triggerDownload(f, f.name);
           }
-          showToast('EXPORTED ' + pad2(files.length) + ' PRINTS');
+          showToast('SAVED ' + pad2(files.length) + ' TO DOWNLOADS');
         } catch (err) {
           if (err && err.name === 'AbortError') return;
           console.error(err);
@@ -3075,7 +3586,7 @@
           dom['ico-sound-off'].style.display = next ? '' : 'none';
         });
 
-        dom['btn-gyro'].addEventListener('click', enableGyro);
+        dom['btn-gyro'].addEventListener('click', () => enableGyro(false));
 
         dom['btn-import-files'].addEventListener('click', () => {
           dom['input-files'].value = '';
@@ -3097,6 +3608,25 @@
           const dummies = await generateDummyFrames();
           await sealFiles(dummies);
         });
+
+        dom.cureOpts.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.cureMode = btn.dataset.cure || 'now';
+            dom.cureOpts.forEach((b) => b.classList.toggle('is-active', b === btn));
+          });
+        });
+
+        dom['btn-sheet-export'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (roll) exportContactSheetPng(roll);
+        });
+
+        state.cureTimerId = setInterval(() => {
+          if (state.activeRoom === 'rolls' && !document.hidden) {
+            const hasLocked = state.rolls.some((r) => r.unlockAt && r.unlockAt > 0);
+            if (hasLocked) renderRollsList();
+          }
+        }, 30000);
 
         dom.devTabs.forEach((tab) => {
           tab.addEventListener('click', () => {
@@ -3163,7 +3693,13 @@
           const roll = getContactRoll();
           if (!roll) return;
           const chosen = getMarkedFramesForRoll(roll);
-          exportFrames(chosen, roll.number);
+          exportFrames(chosen, roll.number, 'download');
+        });
+        dom['btn-share'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (!roll) return;
+          const chosen = getMarkedFramesForRoll(roll);
+          exportFrames(chosen, roll.number, 'share');
         });
 
         dom['viewer-stage'].addEventListener('click', () => {
@@ -3174,7 +3710,13 @@
           const roll = getContactRoll();
           if (!roll || !state.viewerFrameId) return;
           const frame = roll.frames.find((f) => f.id === state.viewerFrameId);
-          if (frame) exportFrames([frame], roll.number);
+          if (frame) exportFrames([frame], roll.number, 'download');
+        });
+        dom['btn-viewer-share'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (!roll || !state.viewerFrameId) return;
+          const frame = roll.frames.find((f) => f.id === state.viewerFrameId);
+          if (frame) exportFrames([frame], roll.number, 'share');
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -3202,6 +3744,7 @@
           dom['storage-badge'].textContent = 'IDB ERROR';
         }
         renderRollsList();
+
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
             .then((reg) => reg.update().catch(() => {}))
