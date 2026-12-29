@@ -2289,7 +2289,7 @@
         glintVx: 0,
         glintVy: 0,
         glintAlpha: 1,
-        // Real tray rocking physics (gyro tilt + accelerometer/rotation impulse)
+        // Analog darkroom tray rocking physics (viscous liquid wave + reciprocating slosh)
         baseBeta: null,
         baseGamma: null,
         baseAccX: null,
@@ -2298,7 +2298,10 @@
         tiltY: 0,
         prevTiltX: 0,
         prevTiltY: 0,
-        motionImpulse: 0,
+        lastRockSignX: 0,
+        lastRockSignY: 0,
+        sloshFreshness: 0,
+        gyroReadyAt: 0,
         pointerDown: false,
         lastPx: 0,
         lastPy: 0,
@@ -2418,7 +2421,12 @@
           tray.baseGamma = null;
           tray.baseAccX = null;
           tray.baseAccY = null;
-          tray.motionImpulse = 0;
+          tray.tiltX = 0;
+          tray.tiltY = 0;
+          tray.prevTiltX = 0;
+          tray.prevTiltY = 0;
+          tray.sloshFreshness = 0;
+          tray.gyroReadyAt = performance.now() + 500;
           loadCurrentTrayFrame();
           startTrayLoop();
         } else {
@@ -2721,6 +2729,14 @@
         tray.dirtyPixels = false;
         tray.glintVx = 0;
         tray.glintVy = 0;
+        tray.baseBeta = null;
+        tray.baseGamma = null;
+        tray.baseAccX = null;
+        tray.baseAccY = null;
+        tray.tiltX = 0;
+        tray.tiltY = 0;
+        tray.sloshFreshness = 0;
+        tray.gyroReadyAt = performance.now() + 500;
         resizeTrayCanvas();
         const canvas = dom['tray-canvas'];
         const ctx = canvas.getContext('2d');
@@ -2999,26 +3015,30 @@
 
         if (!tray.frameId || tray.loading || !tray.offCanvas) return;
 
-        // Real liquid-mass spring physics driven by gyro tilt + accelerometer/rotation impulse
-        if (!tray.fixed && !tray.pointerDown && state.gyroReceiving) {
-          const targetX = 0.5 + tray.tiltX * 0.48;
-          const targetY = 0.5 + tray.tiltY * 0.48;
-          const ax = (targetX - tray.glintX) * 18;
-          const ay = (targetY - tray.glintY) * 18;
+        // Analog viscous liquid-wave physics: steady tilt pools and stops; rhythmic back-and-forth rocking develops
+        if (!tray.fixed && !tray.pointerDown && state.gyroReceiving && performance.now() >= tray.gyroReadyAt) {
+          const targetX = 0.5 + tray.tiltX * 0.46;
+          const targetY = 0.5 + tray.tiltY * 0.46;
+          const ax = (targetX - tray.glintX) * 7.5;
+          const ay = (targetY - tray.glintY) * 7.5;
           tray.glintVx += ax * dt;
           tray.glintVy += ay * dt;
 
           const liquidSpeed = Math.hypot(tray.glintVx, tray.glintVy);
-          const energy = liquidSpeed * 0.88 + tray.motionImpulse * 1.45;
-          if (energy > 0.022) {
-            depositAgitation(
-              Math.min(1, Math.max(0, tray.glintX)),
-              Math.min(1, Math.max(0, tray.glintY)),
-              Math.min(0.055, energy * dt),
-              10.5
-            );
+          // Only active slosh wave above deadzone agitates; drains if held still in one direction
+          if (liquidSpeed > 0.14 && tray.sloshFreshness > 0.05) {
+            const waveEff = (liquidSpeed - 0.14) * (0.2 + 0.8 * tray.sloshFreshness);
+            const dose = Math.min(0.011, waveEff * dt * 0.22);
+            if (dose > 0.0002) {
+              depositAgitation(
+                Math.min(1, Math.max(0, tray.glintX)),
+                Math.min(1, Math.max(0, tray.glintY)),
+                dose,
+                6.8
+              );
+            }
           }
-          tray.motionImpulse *= Math.pow(0.04, dt);
+          tray.sloshFreshness = Math.max(0, tray.sloshFreshness - dt * 0.65);
         }
 
         if (tray.dirtyPixels) {
@@ -3050,7 +3070,7 @@
         // Integrate liquid motion & damping
         tray.glintX += tray.glintVx * dt;
         tray.glintY += tray.glintVy * dt;
-        const damp = state.gyroReceiving && !tray.pointerDown ? 0.14 : 0.08;
+        const damp = state.gyroReceiving && !tray.pointerDown ? 0.06 : 0.08;
         tray.glintVx *= Math.pow(damp, dt);
         tray.glintVy *= Math.pow(damp, dt);
         tray.glintX = Math.min(1.08, Math.max(-0.08, tray.glintX));
@@ -3154,18 +3174,40 @@
       function applyTiltSample(nx, ny) {
         const clampedX = Math.max(-1, Math.min(1, nx));
         const clampedY = Math.max(-1, Math.min(1, ny));
-        const dx = clampedX - tray.prevTiltX;
-        const dy = clampedY - tray.prevTiltY;
+
+        // Heavy low-pass filter to ignore hand tremor & sensor jitter
+        const lp = 0.14;
+        const nextX = tray.tiltX + (clampedX - tray.tiltX) * lp;
+        const nextY = tray.tiltY + (clampedY - tray.tiltY) * lp;
+
+        const dx = nextX - tray.prevTiltX;
+        const dy = nextY - tray.prevTiltY;
         const delta = Math.hypot(dx, dy);
-        if (delta > 0.006) {
-          tray.motionImpulse = Math.min(2.2, tray.motionImpulse + delta * 3.8);
-          tray.glintVx += dx * 2.4;
-          tray.glintVy += dy * 2.4;
+
+        // During startup grace period, only settle posture without triggering slosh
+        if (performance.now() >= tray.gyroReadyAt) {
+          // Refill slosh freshness on deliberate tilt reversal or strong rocking stroke
+          const signX = Math.abs(nextX) > 0.18 ? (nextX > 0 ? 1 : -1) : 0;
+          const signY = Math.abs(nextY) > 0.18 ? (nextY > 0 ? 1 : -1) : 0;
+          if (signX !== 0 && signX !== tray.lastRockSignX) {
+            tray.lastRockSignX = signX;
+            tray.sloshFreshness = 1.0;
+          }
+          if (signY !== 0 && signY !== tray.lastRockSignY) {
+            tray.lastRockSignY = signY;
+            tray.sloshFreshness = 1.0;
+          }
+          if (delta > 0.028) {
+            tray.sloshFreshness = Math.min(1.0, tray.sloshFreshness + delta * 1.6);
+            tray.glintVx += dx * 1.05;
+            tray.glintVy += dy * 1.05;
+          }
         }
-        tray.prevTiltX = clampedX;
-        tray.prevTiltY = clampedY;
-        tray.tiltX = clampedX;
-        tray.tiltY = clampedY;
+
+        tray.prevTiltX = nextX;
+        tray.prevTiltY = nextY;
+        tray.tiltX = nextX;
+        tray.tiltY = nextY;
       }
 
       function handleOrientation(ev) {
@@ -3176,63 +3218,37 @@
 
         markGyroLive();
 
-        if (tray.baseBeta == null) {
-          tray.baseBeta = beta;
-          tray.baseGamma = gamma;
+        if (tray.baseBeta == null || performance.now() < tray.gyroReadyAt) {
+          tray.baseBeta = tray.baseBeta == null ? beta : tray.baseBeta + (beta - tray.baseBeta) * 0.25;
+          tray.baseGamma = tray.baseGamma == null ? gamma : tray.baseGamma + (gamma - tray.baseGamma) * 0.25;
           return;
         }
 
-        // Slow posture baseline adaptation so holding a tilt keeps liquid pooled
-        tray.baseBeta += (beta - tray.baseBeta) * 0.003;
-        tray.baseGamma += (gamma - tray.baseGamma) * 0.003;
+        // Gentle posture baseline adaptation so holding at one angle slowly settles to rest
+        tray.baseBeta += (beta - tray.baseBeta) * 0.008;
+        tray.baseGamma += (gamma - tray.baseGamma) * 0.008;
 
-        applyTiltSample((gamma - tray.baseGamma) / 15, (beta - tray.baseBeta) / 15);
+        applyTiltSample((gamma - tray.baseGamma) / 26, (beta - tray.baseBeta) / 26);
       }
 
       function handleMotion(ev) {
         if (state.activeRoom !== 'tray') return;
         const ag = ev.accelerationIncludingGravity;
-        const acc = ev.acceleration;
-        const rot = ev.rotationRate;
+        if (!ag || typeof ag.x !== 'number' || typeof ag.y !== 'number' || (ag.x === 0 && ag.y === 0 && ag.z === 0)) return;
 
-        let gotSignal = false;
+        markGyroLive();
 
-        if (ag && typeof ag.x === 'number' && typeof ag.y === 'number' && (ag.x !== 0 || ag.y !== 0 || ag.z !== 0)) {
-          gotSignal = true;
-          markGyroLive();
-          // Use accelerometer tilt if orientation hasn't established a baseline
-          if (tray.baseBeta == null) {
-            if (tray.baseAccX == null) {
-              tray.baseAccX = ag.x;
-              tray.baseAccY = ag.y;
-            } else {
-              tray.baseAccX += (ag.x - tray.baseAccX) * 0.003;
-              tray.baseAccY += (ag.y - tray.baseAccY) * 0.003;
-              // On Android, tilting right makes ag.x negative; invert for intuitive tray slosh
-              applyTiltSample(-(ag.x - tray.baseAccX) / 4.2, (ag.y - tray.baseAccY) / 4.2);
-            }
+        // Use gravity vector tilt only when orientation events haven't locked a baseline
+        if (tray.baseBeta == null) {
+          if (tray.baseAccX == null || performance.now() < tray.gyroReadyAt) {
+            tray.baseAccX = tray.baseAccX == null ? ag.x : tray.baseAccX + (ag.x - tray.baseAccX) * 0.25;
+            tray.baseAccY = tray.baseAccY == null ? ag.y : tray.baseAccY + (ag.y - tray.baseAccY) * 0.25;
+            return;
           }
+          tray.baseAccX += (ag.x - tray.baseAccX) * 0.008;
+          tray.baseAccY += (ag.y - tray.baseAccY) * 0.008;
+          applyTiltSample(-(ag.x - tray.baseAccX) / 6.5, (ag.y - tray.baseAccY) / 6.5);
         }
-
-        if (rot && (typeof rot.alpha === 'number' || typeof rot.beta === 'number' || typeof rot.gamma === 'number')) {
-          const rMag = Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0);
-          if (rMag > 6) {
-            gotSignal = true;
-            markGyroLive();
-            tray.motionImpulse = Math.min(2.4, tray.motionImpulse + Math.min(0.65, rMag / 160));
-          }
-        }
-
-        if (acc && (typeof acc.x === 'number' || typeof acc.y === 'number')) {
-          const aMag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-          if (aMag > 0.45) {
-            gotSignal = true;
-            markGyroLive();
-            tray.motionImpulse = Math.min(2.4, tray.motionImpulse + Math.min(0.7, aMag / 7.5));
-          }
-        }
-
-        if (!gotSignal) return;
       }
 
       function tryGenericSensorFallback() {
@@ -3247,14 +3263,14 @@
             const gy = sensor.y;
             if (typeof gx !== 'number' || typeof gy !== 'number') return;
             markGyroLive();
-            if (tray.baseAccX == null) {
-              tray.baseAccX = gx;
-              tray.baseAccY = gy;
+            if (tray.baseAccX == null || performance.now() < tray.gyroReadyAt) {
+              tray.baseAccX = tray.baseAccX == null ? gx : tray.baseAccX + (gx - tray.baseAccX) * 0.25;
+              tray.baseAccY = tray.baseAccY == null ? gy : tray.baseAccY + (gy - tray.baseAccY) * 0.25;
               return;
             }
-            tray.baseAccX += (gx - tray.baseAccX) * 0.003;
-            tray.baseAccY += (gy - tray.baseAccY) * 0.003;
-            applyTiltSample(-(gx - tray.baseAccX) / 4.2, (gy - tray.baseAccY) / 4.2);
+            tray.baseAccX += (gx - tray.baseAccX) * 0.008;
+            tray.baseAccY += (gy - tray.baseAccY) * 0.008;
+            applyTiltSample(-(gx - tray.baseAccX) / 6.5, (gy - tray.baseAccY) / 6.5);
           });
           sensor.addEventListener('error', () => {
             state.gyroSensorObj = null;
