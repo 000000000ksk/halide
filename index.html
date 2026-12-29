@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0C0E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>HALIDE — Darkroom Instrument</title>
+  <style>
+    :root {
+      /* 1. Darkroom Hardware Chassis (Anodized Graphite & Bakelite) */
+      --bg-chassis: #0B0C0E;
+      --surface-panel: #141619;
+      --surface-bezel: #1B1E22;
+      --surface-recess: #07080A;
+      --edge-hi: rgba(255, 255, 255, 0.08);
+      --edge-lo: rgba(0, 0, 0, 0.85);
+      --line-chassis: #2A2E35;
+      --line-hair: #1E2126;
+
+      /* Optical Safelight & Gauge Readout */
+      --safelight-ruby: #C8281E;
+      --safelight-ruby-glow: rgba(200, 40, 30, 0.28);
+      --gauge-amber: #E08A34;
+      --gauge-amber-glow: rgba(224, 138, 52, 0.22);
+
+      /* Silk-screened Engraved Ink */
+      --ink-engraved: #D4D0C8;
+      --ink-etched: #7C8087;
+      --ink-dim: #4E5258;
+
+      /* 2. Wet Baryta Tray */
+      --paper-baryta: #EAE3D5;
+
+      /* 3. Backlit Frosted Light Table */
+      --lighttable-center: #2B2926;
+      --lighttable-edge: #171614;
+      --film-base: #0A0A0B;
+      --fountain-ink: #B51F19;
+      --fountain-ink-deep: #6B100D;
+
+      /* Typography & Scale */
+      --font-mono: ui-monospace, "SF Mono", "Roboto Mono", "Menlo", "Consolas", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+      --nav-h: 56px;
+      --head-h: 48px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-chassis);
+      color: var(--ink-engraved);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-chassis);
+      color: var(--ink-engraved);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    button:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    svg.ico {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+
+    /* Recessed Lamp LED Pip */
+    .led-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: #2C2F34;
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .led-pip.is-ruby {
+      background: var(--safelight-ruby);
+      box-shadow: 0 0 6px var(--safelight-ruby-glow), inset 0 0.5px 1px rgba(255, 210, 200, 0.45);
+    }
+
+    .led-pip.is-amber {
+      background: var(--gauge-amber);
+      box-shadow: 0 0 6px var(--gauge-amber-glow), inset 0 0.5px 1px rgba(255, 235, 200, 0.45);
+    }
+
+    /* Header (Machined Aluminum Faceplate) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: calc(var(--head-h) + var(--safe-top));
+      padding: var(--safe-top) 12px 0;
+      background: linear-gradient(180deg, #181A1E 0%, #111316 100%);
+      border-bottom: 1.5px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 6px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--ink-engraved);
+      margin: 0;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9);
+    }
+
+    .brand-room {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--gauge-amber);
+      background: var(--surface-recess);
+      border: 1px solid var(--line-hair);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+      padding: 3px 7px;
+      border-radius: 1px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #1D2025 0%, #131519 100%);
+      border: 1px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 2px rgba(0, 0, 0, 0.7);
+      color: var(--ink-etched);
+      transition: transform 80ms ease, color 120ms ease;
+    }
+
+    .icon-btn.is-on {
+      color: var(--gauge-amber);
+      border-color: #3A342C;
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .gyro-pill {
+      height: 36px;
+      padding: 0 9px;
+      background: linear-gradient(180deg, #1D2025 0%, #131519 100%);
+      border: 1px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 2px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-etched);
+      display: none;
+    }
+
+    .gyro-pill.is-visible {
+      display: inline-flex;
+    }
+
+    .gyro-pill.is-active {
+      border-color: #4A3926;
+      color: var(--gauge-amber);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 12px);
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .room {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .room.is-active {
+      display: flex;
+    }
+
+    /* Mechanical Instrument Panel */
+    .seal-panel {
+      position: relative;
+      background: linear-gradient(180deg, #17191D 0%, #111316 100%);
+      border: 1.5px solid var(--line-chassis);
+      border-radius: 2px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 4px 12px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-etched);
+      letter-spacing: 0.14em;
+      border-bottom: 1px solid var(--line-hair);
+      padding-bottom: 8px;
+    }
+
+    .panel-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .seal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Tactile Hardware Switch */
+    .btn-seal {
+      height: 44px;
+      padding: 0 8px;
+      background: linear-gradient(180deg, #21242A 0%, #15171B 100%);
+      border: 1px solid #323740;
+      border-bottom-color: #1D2025;
+      border-radius: 2px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 4px rgba(0, 0, 0, 0.75);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-engraved);
+      transition: transform 70ms ease, box-shadow 70ms ease;
+    }
+
+    .btn-seal.is-primary {
+      border-top-color: #542C29;
+      border-left-color: #3E2726;
+      border-right-color: #3E2726;
+      background: linear-gradient(180deg, #291B1B 0%, #181213 100%);
+    }
+
+    .btn-seal:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+    }
+
+    .rolls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-slot {
+      border: 1px solid var(--line-hair);
+      background: var(--surface-recess);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+      padding: 32px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-dim);
+    }
+
+    .empty-slot .mono {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+
+    /* 35mm Metal Film Cassette (Patrone) */
+    .patrone-card {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(180deg, #1B1D21 0%, #121417 55%, #0E1012 100%);
+      border: 1.5px solid #2E323A;
+      border-radius: 2px 5px 5px 2px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 8px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      min-height: 78px;
+    }
+
+    .patrone-card.is-fresh {
+      animation: patroneSlide 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @keyframes patroneSlide {
+      from { transform: translateY(-10px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Ribbed Cassette Spool Endcap */
+    .patrone-spool {
+      width: 28px;
+      background: linear-gradient(90deg, #090A0C 0%, #1A1D22 50%, #0D0E10 100%);
+      border-right: 1.5px solid #2D3138;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .patrone-spool::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 5px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #32363E 0px,
+        #32363E 3px,
+        #101215 3px,
+        #101215 6px
+      );
+      border-radius: 1px;
+    }
+
+    .patrone-spool::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 24px;
+      background: #08090B;
+      border-left: 1px solid #353942;
+      border-top: 1px solid #353942;
+      border-bottom: 1px solid #353942;
+    }
+
+    .patrone-body {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      text-align: left;
+      align-items: flex-start;
+    }
+
+    .patrone-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .patrone-id {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-engraved);
+      letter-spacing: 0.12em;
+    }
+
+    .patrone-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--gauge-amber);
+      background: var(--surface-recess);
+      border: 1px solid #25282E;
+      padding: 2px 6px;
+      border-radius: 1px;
+    }
+
+    .patrone-status.is-done {
+      color: var(--ink-etched);
+    }
+
+    .patrone-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-etched);
+    }
+
+    .patrone-del {
+      width: 44px;
+      min-height: 44px;
+      border-left: 1px solid var(--line-hair);
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--ink-dim);
+      flex-shrink: 0;
+    }
+
+    .patrone-del:active {
+      color: var(--safelight-ruby);
+      background: var(--surface-recess);
+    }
+
+    /* Room 2: Darkroom Enamel Tray & Timer Console */
+    .tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #181A1E 0%, #111316 100%);
+      border: 1.5px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 6px rgba(0, 0, 0, 0.55);
+      border-radius: 2px;
+    }
+
+    .tray-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tray-step-btn {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(180deg, #21242A 0%, #15171B 100%);
+      border: 1px solid #323740;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 2px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+      color: var(--ink-engraved);
+    }
+
+    .tray-step-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .tray-frame-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-engraved);
+      padding: 0 4px;
+      white-space: nowrap;
+      letter-spacing: 0.1em;
+    }
+
+    /* Recessed Darkroom Timer Readout */
+    .tray-pct {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gauge-amber);
+      text-shadow: 0 0 8px var(--gauge-amber-glow);
+      letter-spacing: 0.1em;
+      min-width: 64px;
+      padding: 5px 8px;
+      text-align: right;
+      background: #050607;
+      border: 1px solid #262A30;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+      border-radius: 1px;
+    }
+
+    /* Chemical Bath Selector (Mechanical Detent Switches) */
+    .dev-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dev-tab {
+      position: relative;
+      height: 46px;
+      background: linear-gradient(180deg, #1B1E23 0%, #121418 100%);
+      border: 1px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 4px rgba(0, 0, 0, 0.65);
+      border-radius: 2px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px;
+    }
+
+    .dev-tab .dev-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-etched);
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dev-tab .dev-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-engraved);
+    }
+
+    .dev-tab.is-active {
+      background: linear-gradient(180deg, #121316 0%, #191B1F 100%);
+      border-color: #46322F;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .dev-tab.is-active .dev-code {
+      color: var(--gauge-amber);
+    }
+
+    .dev-tab.is-active .led-pip {
+      background: var(--safelight-ruby);
+      box-shadow: 0 0 6px var(--safelight-ruby-glow);
+    }
+
+    /* Enamel Developing Tray Well */
+    .tray-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(290px, 48dvh, 460px);
+      background: #090A0C;
+      border: 6px solid #1C1F24;
+      outline: 1.5px solid #2E333B;
+      border-radius: 4px;
+      box-shadow:
+        inset 0 8px 22px rgba(0, 0, 0, 0.92),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 6px 16px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Soft Safelight Overhead Cast */
+    .tray-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 85% 45% at 50% 0%,
+        rgba(200, 40, 30, 0.11) 0%,
+        rgba(200, 40, 30, 0.02) 55%,
+        transparent 100%
+      );
+      z-index: 2;
+    }
+
+    /* Tray Rim Pour-Spout Notch (Top-Left Corner Detail) */
+    .tray-spout {
+      position: absolute;
+      top: 0;
+      left: 10px;
+      width: 24px;
+      height: 5px;
+      background: #050607;
+      border-bottom-left-radius: 3px;
+      border-bottom-right-radius: 3px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tray-ticks-y {
+      position: absolute;
+      left: 2px;
+      top: 14px;
+      bottom: 14px;
+      width: 7px;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(212, 208, 200, 0.22) 0px,
+        rgba(212, 208, 200, 0.22) 1px,
+        transparent 1px,
+        transparent 18px
+      );
+      z-index: 2;
+    }
+
+    #tray-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .tray-fixed-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 8px;
+      background: rgba(7, 8, 10, 0.9);
+      border: 1px solid #4A3926;
+      color: var(--gauge-amber);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      pointer-events: none;
+      display: none;
+      z-index: 4;
+    }
+
+    .tray-fixed-badge.is-visible {
+      display: block;
+    }
+
+    .tray-empty {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--ink-dim);
+      background: var(--surface-recess);
+      z-index: 3;
+    }
+
+    .tray-empty.is-visible {
+      display: flex;
+    }
+
+    .tray-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-tray {
+      height: 44px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #21242A 0%, #15171B 100%);
+      border: 1px solid #323740;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 4px rgba(0, 0, 0, 0.75);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-engraved);
+      transition: transform 70ms ease;
+    }
+
+    .btn-tray:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn-tray.is-ready {
+      border-color: #6B4925;
+      color: var(--gauge-amber);
+      background: linear-gradient(180deg, #271E15 0%, #17130E 100%);
+      box-shadow: inset 0 1px 0 rgba(224, 138, 52, 0.25), 0 0 10px rgba(224, 138, 52, 0.14);
+    }
+
+    .btn-tray.is-accent {
+      border-color: #462A28;
+      background: linear-gradient(180deg, #24191A 0%, #151112 100%);
+    }
+
+    .tray-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-etched);
+      letter-spacing: 0.12em;
+      min-height: 16px;
+    }
+
+    /* Room 3: Backlit Frosted Light Table */
+    .room-contact {
+      background: var(--bg-chassis);
+    }
+
+    .contact-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #181A1E 0%, #111316 100%);
+      border: 1.5px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 6px rgba(0, 0, 0, 0.55);
+      border-radius: 2px;
+    }
+
+    .contact-roll-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-roll-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-engraved);
+      padding: 0 4px;
+      letter-spacing: 0.1em;
+    }
+
+    .contact-sel-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fountain-ink);
+      background: #08090B;
+      border: 1px solid #2A2122;
+      padding: 4px 8px;
+      letter-spacing: 0.1em;
+    }
+
+    /* Frosted Acrylic Light Table Bezel */
+    .contact-sheet {
+      padding: 10px;
+      background: radial-gradient(
+        ellipse at 50% 42%,
+        var(--lighttable-center) 0%,
+        var(--lighttable-edge) 100%
+      );
+      border: 4px solid #1E2126;
+      outline: 1.5px solid #30353D;
+      border-radius: 3px;
+      box-shadow:
+        inset 0 0 26px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 250, 240, 0.08),
+        0 6px 16px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .film-strip {
+      background: var(--film-base);
+      border: 1px solid #050506;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      border-radius: 1px;
+      padding: 0 8px;
+    }
+
+    /* Sprocket Holes letting frosted light table glow through */
+    .sprockets {
+      height: 16px;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 7px,
+        rgba(232, 224, 208, 0.24) 7px,
+        rgba(232, 224, 208, 0.24) 17px,
+        transparent 17px,
+        transparent 27px
+      );
+      background-position: center;
+      background-size: 100% 7px;
+      background-repeat: no-repeat;
+    }
+
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    @media (min-width: 560px) {
+      .strip-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .contact-frame {
+      position: relative;
+      background: #0F1011;
+      border: 1px solid #222428;
+      border-radius: 1px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .frame-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gauge-amber);
+      letter-spacing: 0.1em;
+    }
+
+    .frame-dev-tag {
+      color: var(--ink-etched);
+      font-size: 9px;
+    }
+
+    .frame-window {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #060607;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .frame-window img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .frame-sealed-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0px,
+        transparent 8px,
+        rgba(255, 255, 255, 0.03) 8px,
+        rgba(255, 255, 255, 0.03) 9px
+      );
+    }
+
+    .frame-expand-btn {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 34px;
+      height: 34px;
+      background: rgba(11, 12, 14, 0.84);
+      border: 1px solid #353942;
+      color: var(--ink-engraved);
+      border-radius: 1px;
+      z-index: 4;
+    }
+
+    /* Fountain-Pen Weighted Calligraphic Proof Ring */
+    .ink-mark-svg {
+      position: absolute;
+      inset: 14px 2px 2px 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 16px);
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    .ink-mask-stroke {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 18;
+      stroke-linecap: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .contact-frame.is-marked .ink-mask-stroke {
+      stroke-dashoffset: 0;
+    }
+
+    .ink-ribbon-fill {
+      fill: var(--fountain-ink);
+      stroke: var(--fountain-ink-deep);
+      stroke-width: 0.6;
+      opacity: 0.94;
+    }
+
+    .ink-crop-ticks {
+      fill: none;
+      stroke: var(--fountain-ink);
+      stroke-width: 1.4;
+      opacity: 0;
+      transition: opacity 140ms ease 80ms;
+    }
+
+    .contact-frame.is-marked .ink-crop-ticks {
+      opacity: 0.78;
+    }
+
+    .contact-frame.is-marked {
+      border-color: rgba(181, 31, 25, 0.55);
+    }
+
+    .contact-export-bar {
+      position: sticky;
+      bottom: calc(var(--nav-h) + var(--safe-bot) + 8px);
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      background: linear-gradient(180deg, #17191D 0%, #101215 100%);
+      border: 1.5px solid var(--line-chassis);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 4px 12px rgba(0, 0, 0, 0.75);
+      border-radius: 2px;
+    }
+
+    .btn-export {
+      flex: 1;
+      height: 44px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #2B1817 0%, #1A1010 100%);
+      border: 1px solid #6B2622;
+      box-shadow: inset 0 1px 0 rgba(255, 190, 180, 0.14), 0 2px 4px rgba(0, 0, 0, 0.75);
+      color: var(--ink-engraved);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-export:active {
+      transform: translateY(1px);
+    }
+
+    .btn-clear-sel {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #1E2126 0%, #131519 100%);
+      border: 1px solid var(--line-chassis);
+      font-size: 12px;
+      color: var(--ink-etched);
+    }
+
+    /* Bottom Hardware Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: calc(var(--nav-h) + var(--safe-bot));
+      padding-bottom: var(--safe-bot);
+      background: linear-gradient(180deg, #14161A 0%, #0B0C0E 100%);
+      border-top: 1.5px solid var(--line-chassis);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-tab {
+      height: var(--nav-h);
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--ink-etched);
+      border-top: 2px solid transparent;
+      margin-top: -1.5px;
+    }
+
+    .nav-tab.is-active {
+      color: var(--ink-engraved);
+      border-top-color: var(--safelight-ruby);
+      background: linear-gradient(180deg, rgba(200, 40, 30, 0.1) 0%, transparent 100%);
+    }
+
+    /* Shutter Curtain */
+    .shutter-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #060708;
+      border-bottom: 2px solid var(--safelight-ruby);
+      transform: translateY(-102%);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: var(--gauge-amber);
+      transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .shutter-curtain.is-down {
+      transform: translateY(0%);
+      pointer-events: auto;
+    }
+
+    /* Clean Viewer Modal */
+    .viewer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #070809;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-modal:not(.is-open) {
+      display: none;
+    }
+
+    .viewer-top {
+      height: calc(48px + var(--safe-top));
+      padding: var(--safe-top) 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0D0E11;
+      border-bottom: 1px solid var(--line-hair);
+      transition: opacity 160ms ease;
+    }
+
+    .viewer-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gauge-amber);
+      letter-spacing: 0.1em;
+    }
+
+    .viewer-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .viewer-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .viewer-bot {
+      padding: 12px 12px calc(12px + var(--safe-bot));
+      display: flex;
+      gap: 8px;
+      background: #0D0E11;
+      border-top: 1px solid var(--line-hair);
+      transition: opacity 160ms ease;
+    }
+
+    .viewer-modal.is-clean .viewer-top,
+    .viewer-modal.is-clean .viewer-bot {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Status Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bot) + 16px);
+      transform: translateX(-50%);
+      z-index: 95;
+      padding: 8px 14px;
+      background: #0B0C0E;
+      border: 1px solid #4A3926;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+      color: var(--gauge-amber);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-group">
+      <h1 class="brand-title">HALIDE</h1>
+      <span id="header-room-code" class="brand-room">RM-01 // SEAL</span>
+    </div>
+    <div class="header-actions">
+      <button id="btn-gyro" class="gyro-pill" type="button" aria-label="ジャイロ切替">
+        <span id="gyro-label">GYRO</span>
+      </button>
+      <button id="btn-mute" class="icon-btn is-on" type="button" aria-label="消音切替">
+        <svg id="ico-sound-on" class="ico" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4z"/>
+          <path d="M16.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M19.5 6a8.5 8.5 0 0 1 0 12"/>
+        </svg>
+        <svg id="ico-sound-off" class="ico" viewBox="0 0 24 24" style="display:none">
+          <path d="M4 9h4l5-4v14l-5-4H4z"/>
+          <path d="M16 9l5 6"/>
+          <path d="M21 9l-5 6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Room 1: Rolls -->
+    <section id="room-rolls" class="room is-active" aria-label="封印室">
+      <div class="seal-panel">
+        <div class="panel-meta">
+          <span class="panel-meta-left">
+            <span class="led-pip is-ruby"></span>
+            <span>DARKROOM INTAKE</span>
+          </span>
+          <span id="storage-badge">IDB READY</span>
+        </div>
+        <div class="seal-grid">
+          <button id="btn-import-files" class="btn-seal is-primary" type="button">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M4 6h16v4H4z"/>
+              <path d="M7 10v8h10v-8"/>
+              <path d="M12 12v4"/>
+            </svg>
+            <span>画像封印</span>
+          </button>
+          <button id="btn-import-dir" class="btn-seal" type="button">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M3 7h7l2 2h9v9H3z"/>
+              <path d="M12 12v4"/>
+            </svg>
+            <span>フォルダ</span>
+          </button>
+          <button id="btn-dummy-roll" class="btn-seal" type="button">
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="4" y="6" width="12" height="12"/>
+              <path d="M16 9h4v6h-4"/>
+              <path d="M8 10h4M8 14h2"/>
+            </svg>
+            <span>試作ロール</span>
+          </button>
+        </div>
+        <input id="input-files" type="file" multiple accept="image/*" hidden>
+        <input id="input-dir" type="file" webkitdirectory multiple accept="image/*" hidden>
+      </div>
+
+      <div id="rolls-list" class="rolls-list"></div>
+    </section>
+
+    <!-- Room 2: Tray -->
+    <section id="room-tray" class="room" aria-label="現像室">
+      <div class="tray-head">
+        <div class="tray-nav-group">
+          <button id="btn-prev-frame" class="tray-step-btn" type="button" aria-label="前のコマ">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <span id="tray-frame-label" class="tray-frame-label">NO ROLL</span>
+          <button id="btn-next-frame" class="tray-step-btn" type="button" aria-label="次のコマ">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <span id="tray-pct" class="tray-pct">00%</span>
+      </div>
+
+      <div class="dev-selector" role="group" aria-label="現像液選択">
+        <button class="dev-tab is-active" type="button" data-dev="SILVER-HC">
+          <span class="dev-code"><span class="led-pip"></span>D-76</span>
+          <span class="dev-name">銀塩</span>
+        </button>
+        <button class="dev-tab" type="button" data-dev="CYANO-02">
+          <span class="dev-code"><span class="led-pip"></span>FE-CN</span>
+          <span class="dev-name">青写真</span>
+        </button>
+        <button class="dev-tab" type="button" data-dev="COPPER-1B">
+          <span class="dev-code"><span class="led-pip"></span>1B-ET</span>
+          <span class="dev-name">銅版画</span>
+        </button>
+      </div>
+
+      <div class="tray-stage">
+        <div class="tray-spout"></div>
+        <div class="tray-ticks-y"></div>
+        <canvas id="tray-canvas"></canvas>
+        <div id="tray-fixed-badge" class="tray-fixed-badge">FIXED</div>
+        <div id="tray-empty" class="tray-empty is-visible">
+          <svg class="ico" viewBox="0 0 24 24" style="width:28px;height:28px">
+            <path d="M3 10h18l-2 8H5z"/>
+            <path d="M6 14c2-1.5 4 1.5 6 0s4 1.5 6 0"/>
+          </svg>
+          <span class="mono">SEAL A ROLL FIRST</span>
+        </div>
+      </div>
+
+      <div id="tray-hint" class="tray-hint">TILT OR DRAG TO AGITATE</div>
+
+      <div class="tray-foot">
+        <button id="btn-fix" class="btn-tray" type="button" disabled>
+          <svg class="ico" viewBox="0 0 24 24">
+            <path d="M12 18V6"/>
+            <path d="M7 11l5-5 5 5"/>
+            <path d="M5 20h14"/>
+          </svg>
+          <span id="btn-fix-label">引き上げ FIX</span>
+        </button>
+        <button id="btn-tray-next" class="btn-tray is-accent" type="button">
+          <svg class="ico" viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16"/>
+            <path d="M4 9h16M4 15h16M12 9v6"/>
+          </svg>
+          <span id="btn-tray-next-label">ベタ焼きへ</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Room 3: Contact Sheet -->
+    <section id="room-contact" class="room room-contact" aria-label="ベタ焼き室">
+      <div class="contact-bar">
+        <div class="contact-roll-nav">
+          <button id="btn-contact-prev" class="tray-step-btn" type="button" aria-label="前のロール">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <span id="contact-roll-name" class="contact-roll-name">NO ROLL</span>
+          <button id="btn-contact-next" class="tray-step-btn" type="button" aria-label="次のロール">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <span id="contact-sel-count" class="contact-sel-count">MARK 00</span>
+      </div>
+
+      <div id="contact-sheet" class="contact-sheet"></div>
+
+      <div class="contact-export-bar">
+        <button id="btn-clear-sel" class="btn-clear-sel" type="button" disabled>
+          <span>解除</span>
+        </button>
+        <button id="btn-export" class="btn-export" type="button" disabled>
+          <svg class="ico" viewBox="0 0 24 24">
+            <path d="M12 16V5"/>
+            <path d="M7 10l5-5 5 5"/>
+            <path d="M4 19h16"/>
+          </svg>
+          <span id="btn-export-label">原寸書き出し (00)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="室切替">
+    <button class="nav-tab is-active" type="button" data-room="rolls">
+      <svg class="ico" viewBox="0 0 24 24">
+        <rect x="4" y="6" width="12" height="12"/>
+        <path d="M16 9h4v6h-4"/>
+        <path d="M8 6V4h4v2"/>
+      </svg>
+      <span>封印室</span>
+    </button>
+    <button class="nav-tab" type="button" data-room="tray">
+      <svg class="ico" viewBox="0 0 24 24">
+        <path d="M3 10h18l-2 8H5z"/>
+        <path d="M6 14c2-1.5 4 1.5 6 0s4 1.5 6 0"/>
+      </svg>
+      <span>現像室</span>
+    </button>
+    <button class="nav-tab" type="button" data-room="contact">
+      <svg class="ico" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16"/>
+        <path d="M3 8h18M3 16h18M12 8v8"/>
+      </svg>
+      <span>ベタ焼き</span>
+    </button>
+  </nav>
+
+  <!-- Shutter Curtain -->
+  <div id="shutter-curtain" class="shutter-curtain" aria-hidden="true">SEALING ROLL...</div>
+
+  <!-- Clean Viewer Modal -->
+  <div id="viewer-modal" class="viewer-modal" role="dialog" aria-modal="true" aria-label="クリーン鑑賞">
+    <div class="viewer-top">
+      <span id="viewer-meta" class="viewer-meta">01A · D-76</span>
+      <button id="btn-viewer-close" class="icon-btn" type="button" aria-label="閉じる">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="viewer-stage" class="viewer-stage">
+      <img id="viewer-img" alt="">
+    </div>
+    <div class="viewer-bot">
+      <button id="btn-viewer-export" class="btn-export" type="button">
+        <svg class="ico" viewBox="0 0 24 24">
+          <path d="M12 16V5"/>
+          <path d="M7 10l5-5 5 5"/>
+          <path d="M4 19h16"/>
+        </svg>
+        <span>原寸保存</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. Constants & Developer Recipes
+         ===================================================================== */
+      const DEVELOPERS = {
+        'SILVER-HC': {
+          id: 'SILVER-HC',
+          code: 'D-76',
+          name: '銀塩',
+          paper: [234, 227, 213]
+        },
+        'CYANO-02': {
+          id: 'CYANO-02',
+          code: 'FE-CN',
+          name: '青写真',
+          paper: [239, 236, 228]
+        },
+        'COPPER-1B': {
+          id: 'COPPER-1B',
+          code: '1B-ET',
+          name: '銅版画',
+          paper: [231, 223, 206]
+        }
+      };
+
+      const ROOM_CODES = {
+        rolls: 'RM-01 // SEAL',
+        tray: 'RM-02 // TRAY',
+        contact: 'RM-03 // CONTACT'
+      };
+
+      const WORK_MAX_DIM = 560;
+      const THUMB_MAX_DIM = 360;
+      const GRID_W = 24;
+      const GRID_H = 18;
+
+      /* =====================================================================
+         2. StorageAdapter (IndexedDB, ArrayBuffer detachment + Blob restore)
+         ===================================================================== */
+      const StorageAdapter = (() => {
+        const DB_NAME = 'halide_darkroom_v1';
+        const DB_VER = 1;
+        let dbPromise = null;
+
+        function withTimeout(promise, ms, label) {
+          let timer;
+          const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('TIMEOUT:' + label)), ms);
+          });
+          return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+        }
+
+        function openDB() {
+          if (dbPromise) return dbPromise;
+          const p = new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VER);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('rolls')) {
+                db.createObjectStore('rolls', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('originals')) {
+                db.createObjectStore('originals', { keyPath: 'frameId' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => {
+              dbPromise = null;
+              reject(req.error || new Error('IDB_OPEN_FAILED'));
+            };
+          });
+          dbPromise = withTimeout(p, 4000, 'open').catch((err) => {
+            dbPromise = null;
+            throw err;
+          });
+          return dbPromise;
+        }
+
+        async function runTx(storeName, mode, timeoutMs, fn) {
+          const db = await openDB();
+          const p = new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, mode);
+            const store = tx.objectStore(storeName);
+            let result;
+            try {
+              const req = fn(store);
+              if (req && typeof req.onsuccess !== 'undefined') {
+                req.onsuccess = () => { result = req.result; };
+                req.onerror = () => reject(req.error);
+              }
+            } catch (err) {
+              reject(err);
+              return;
+            }
+            tx.oncomplete = () => resolve(result);
+            tx.onerror = () => reject(tx.error || new Error('TX_ERROR'));
+            tx.onabort = () => reject(tx.error || new Error('TX_ABORT'));
+          });
+          return withTimeout(p, timeoutMs, storeName + ':' + mode);
+        }
+
+        return {
+          async requestPersist() {
+            try {
+              if (navigator.storage && navigator.storage.persist) {
+                return await withTimeout(navigator.storage.persist(), 1500, 'persist');
+              }
+            } catch (_) {
+              return false;
+            }
+            return false;
+          },
+
+          async getAllRolls() {
+            const rows = await runTx('rolls', 'readonly', 10000, (s) => s.getAll());
+            return (rows || []).sort((a, b) => b.createdAt - a.createdAt);
+          },
+
+          async saveRoll(roll) {
+            return runTx('rolls', 'readwrite', 15000, (s) => s.put(roll));
+          },
+
+          async deleteRoll(roll) {
+            await runTx('rolls', 'readwrite', 10000, (s) => s.delete(roll.id));
+            if (roll.frames && roll.frames.length) {
+              const db = await openDB();
+              await withTimeout(new Promise((resolve, reject) => {
+                const tx = db.transaction('originals', 'readwrite');
+                const store = tx.objectStore('originals');
+                for (const f of roll.frames) store.delete(f.id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+              }), 10000, 'deleteOriginals');
+            }
+          },
+
+          async saveOriginal(frameId, blob, width, height) {
+            const buf = await blob.arrayBuffer();
+            const rec = {
+              frameId,
+              buf,
+              mime: blob.type || 'image/jpeg',
+              width: width || 0,
+              height: height || 0
+            };
+            return runTx('originals', 'readwrite', 15000, (s) => s.put(rec));
+          },
+
+          async getOriginal(frameId) {
+            const rec = await runTx('originals', 'readonly', 10000, (s) => s.get(frameId));
+            if (!rec || !rec.buf) return null;
+            return {
+              blob: new Blob([rec.buf], { type: rec.mime || 'image/jpeg' }),
+              mime: rec.mime || 'image/jpeg',
+              width: rec.width || 0,
+              height: rec.height || 0
+            };
+          }
+        };
+      })();
+
+      /* =====================================================================
+         3. SoundEngine (Procedural Web Audio API, zero external assets)
+         ===================================================================== */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let muted = false;
+        let liquidGain = null;
+        let liquidFilter = null;
+        let noiseBuffer = null;
+
+        function ensureContext() {
+          if (muted) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) {
+            ctx = new AudioCtx();
+            const len = ctx.sampleRate * 2;
+            noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            liquidFilter = ctx.createBiquadFilter();
+            liquidFilter.type = 'bandpass';
+            liquidFilter.frequency.value = 320;
+            liquidFilter.Q.value = 1.4;
+
+            liquidGain = ctx.createGain();
+            liquidGain.gain.value = 0;
+
+            src.connect(liquidFilter);
+            liquidFilter.connect(liquidGain);
+            liquidGain.connect(ctx.destination);
+            src.start();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        return {
+          isMuted() { return muted; },
+
+          setMuted(next) {
+            muted = !!next;
+            if (muted && liquidGain && ctx) {
+              liquidGain.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+            }
+            if (!muted) ensureContext();
+          },
+
+          suspend() {
+            if (liquidGain && ctx) {
+              liquidGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+            }
+            if (ctx && ctx.state === 'running') {
+              ctx.suspend().catch(() => {});
+            }
+          },
+
+          playShutter() {
+            const ac = ensureContext();
+            if (!ac || !noiseBuffer) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
+            g.gain.setValueAtTime(0.14, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.055);
+
+            const src = ac.createBufferSource();
+            src.buffer = noiseBuffer;
+            const f = ac.createBiquadFilter();
+            f.type = 'highpass';
+            f.frequency.value = 1200;
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(0.06, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+            src.connect(f);
+            f.connect(ng);
+            ng.connect(ac.destination);
+            src.start(now, Math.random(), 0.04);
+          },
+
+          updateLiquid(velocity) {
+            if (muted) return;
+            const ac = ensureContext();
+            if (!ac || !liquidGain || !liquidFilter) return;
+            const v = Math.min(1, Math.max(0, velocity));
+            const targetGain = v > 0.02 ? v * 0.065 : 0;
+            const targetFreq = 220 + v * 340;
+            liquidGain.gain.setTargetAtTime(targetGain, ac.currentTime, 0.06);
+            liquidFilter.frequency.setTargetAtTime(targetFreq, ac.currentTime, 0.08);
+          },
+
+          playBell() {
+            const ac = ensureContext();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const freqs = [1046.5, 2093];
+            freqs.forEach((freq, idx) => {
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              const peak = idx === 0 ? 0.075 : 0.025;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(peak, now + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.65 : 0.35));
+              osc.connect(g);
+              g.connect(ac.destination);
+              osc.start(now);
+              osc.stop(now + 0.7);
+            });
+          },
+
+          playNibStroke() {
+            const ac = ensureContext();
+            if (!ac || !noiseBuffer) return;
+            const now = ac.currentTime;
+            // Subtle fountain-pen nib glide on coated proof paper
+            const src = ac.createBufferSource();
+            src.buffer = noiseBuffer;
+            const f = ac.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(3200, now);
+            f.frequency.exponentialRampToValueAtTime(1600, now + 0.19);
+            f.Q.value = 3.2;
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.075, now + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+            src.connect(f);
+            f.connect(g);
+            g.connect(ac.destination);
+            src.start(now, Math.random(), 0.22);
+          }
+        };
+      })();
+
+      /* =====================================================================
+         4. Chemical Filter Engine (Shared by Work Canvas & Full-Res Export)
+         ===================================================================== */
+      function computeRevealFactor(localD, lumaShadow) {
+        if (localD <= 0.001) return 0;
+        const gate = localD < 0.14 ? (localD / 0.14) : 1;
+        const e = localD * 1.32 + (lumaShadow - 0.5) * 0.44;
+        let t = (e - 0.10) / 0.54;
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        t = t * t * (3 - 2 * t);
+        return t * gate;
+      }
+
+      function applyDeveloperPixels(srcRgba, w, h, devId, devLevel) {
+        const len = w * h;
+        const out = new Uint8ClampedArray(len * 4);
+        const lumaNorm = new Float32Array(len);
+        const recipe = DEVELOPERS[devId] || DEVELOPERS['SILVER-HC'];
+        const pR = recipe.paper[0], pG = recipe.paper[1], pB = recipe.paper[2];
+
+        const lum = new Float32Array(len);
+        for (let i = 0; i < len; i++) {
+          const p = i * 4;
+          const y = (srcRgba[p] * 0.299 + srcRgba[p + 1] * 0.587 + srcRgba[p + 2] * 0.114) / 255;
+          lum[i] = y;
+          lumaNorm[i] = 1 - y;
+        }
+
+        if (devId === 'COPPER-1B') {
+          const buf = new Float32Array(len);
+          for (let i = 0; i < len; i++) {
+            const v = lum[i];
+            buf[i] = v < 0.5 ? 0.5 * Math.pow(2 * v, 1.25) : 1 - 0.5 * Math.pow(2 * (1 - v), 1.25);
+          }
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const i = row + x;
+              const oldVal = buf[i];
+              const newVal = oldVal < 0.5 ? 0 : 1;
+              const err = (oldVal - newVal) * 0.125;
+              if (x + 1 < w) buf[i + 1] += err;
+              if (x + 2 < w) buf[i + 2] += err;
+              if (y + 1 < h) {
+                const nRow = i + w;
+                if (x - 1 >= 0) buf[nRow - 1] += err;
+                buf[nRow] += err;
+                if (x + 1 < w) buf[nRow + 1] += err;
+              }
+              if (y + 2 < h) buf[i + w * 2] += err;
+
+              const p = i * 4;
+              if (newVal === 0) {
+                out[p] = 26; out[p + 1] = 23; out[p + 2] = 21; out[p + 3] = 255;
+              } else {
+                out[p] = pR; out[p + 1] = pG; out[p + 2] = pB; out[p + 3] = 255;
+              }
+            }
+          }
+        } else if (devId === 'CYANO-02') {
+          for (let i = 0; i < len; i++) {
+            let v = Math.min(1, Math.max(0, (lum[i] - 0.06) * 1.12));
+            const grain = (((i * 2654435761) >>> 24) / 255 - 0.5) * 0.035;
+            v = Math.min(1, Math.max(0, v + grain));
+            let r, g, b;
+            if (v < 0.52) {
+              const t = v / 0.52;
+              r = 21 + (57 - 21) * t;
+              g = 55 + (105 - 55) * t;
+              b = 91 + (146 - 91) * t;
+            } else {
+              const t = (v - 0.52) / 0.48;
+              r = 57 + (pR - 57) * t;
+              g = 105 + (pG - 105) * t;
+              b = 146 + (pB - 146) * t;
+            }
+            const p = i * 4;
+            out[p] = r; out[p + 1] = g; out[p + 2] = b; out[p + 3] = 255;
+          }
+        } else {
+          for (let i = 0; i < len; i++) {
+            const v = lum[i];
+            const s = 1 / (1 + Math.exp(-(v - 0.48) * 7.2));
+            const grain = (((i * 1597334677) >>> 24) / 255 - 0.5) * 0.045;
+            const t = Math.min(1, Math.max(0, s + grain));
+            const p = i * 4;
+            out[p] = 21 + (pR - 21) * t;
+            out[p + 1] = 20 + (pG - 20) * t;
+            out[p + 2] = 19 + (pB - 19) * t;
+            out[p + 3] = 255;
+          }
+        }
+
+        if (typeof devLevel === 'number' && devLevel < 0.999) {
+          for (let i = 0; i < len; i++) {
+            const t = computeRevealFactor(devLevel, lumaNorm[i]);
+            const p = i * 4;
+            out[p] = pR + (out[p] - pR) * t;
+            out[p + 1] = pG + (out[p + 1] - pG) * t;
+            out[p + 2] = pB + (out[p + 2] - pB) * t;
+          }
+        }
+
+        return { developed: out, lumaNorm };
+      }
+
+      /* =====================================================================
+         5. ImportAdapter & Procedural Dummy Roll Generator
+         ===================================================================== */
+      async function decodeBlob(blob) {
+        if (typeof createImageBitmap === 'function') {
+          try {
+            return await createImageBitmap(blob);
+          } catch (_) {}
+        }
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('IMG_DECODE_FAIL')); };
+          img.src = url;
+        });
+      }
+
+      function canvasToBlob(canvas, type, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('BLOB_ENCODE_FAIL'));
+          }, type, quality);
+        });
+      }
+
+      async function generateDummyFrames() {
+        const specs = [
+          { w: 960, h: 720, type: 'pylon' },
+          { w: 720, h: 960, type: 'bottle' },
+          { w: 960, h: 720, type: 'coast' },
+          { w: 960, h: 720, type: 'stairs' }
+        ];
+        const results = [];
+        for (const s of specs) {
+          const c = document.createElement('canvas');
+          c.width = s.w;
+          c.height = s.h;
+          const g = c.getContext('2d');
+
+          if (s.type === 'pylon') {
+            const sky = g.createLinearGradient(0, 0, 0, s.h);
+            sky.addColorStop(0, '#1e242b');
+            sky.addColorStop(0.65, '#9ea8ad');
+            sky.addColorStop(1, '#e6e0d4');
+            g.fillStyle = sky;
+            g.fillRect(0, 0, s.w, s.h);
+
+            g.fillStyle = '#f8f5ec';
+            g.beginPath();
+            g.arc(s.w * 0.72, s.h * 0.34, 58, 0, Math.PI * 2);
+            g.fill();
+
+            g.fillStyle = '#2d3135';
+            g.beginPath();
+            g.moveTo(0, s.h * 0.74);
+            g.lineTo(s.w * 0.3, s.h * 0.67);
+            g.lineTo(s.w * 0.65, s.h * 0.71);
+            g.lineTo(s.w, s.h * 0.65);
+            g.lineTo(s.w, s.h);
+            g.lineTo(0, s.h);
+            g.closePath();
+            g.fill();
+
+            g.strokeStyle = '#111214';
+            g.lineWidth = 7;
+            g.beginPath();
+            g.moveTo(s.w * 0.34, s.h * 0.92);
+            g.lineTo(s.w * 0.42, s.h * 0.16);
+            g.lineTo(s.w * 0.50, s.h * 0.92);
+            g.stroke();
+            g.lineWidth = 5;
+            for (let k = 0; k < 5; k++) {
+              const y1 = s.h * (0.28 + k * 0.12);
+              const spread = 24 + k * 14;
+              g.beginPath();
+              g.moveTo(s.w * 0.42 - spread, y1);
+              g.lineTo(s.w * 0.42 + spread, y1);
+              g.stroke();
+            }
+            g.lineWidth = 6;
+            [0.24, 0.38].forEach((ry) => {
+              g.beginPath();
+              g.moveTo(s.w * 0.24, s.h * ry);
+              g.lineTo(s.w * 0.60, s.h * ry);
+              g.stroke();
+              g.lineWidth = 2.5;
+              g.beginPath();
+              g.moveTo(0, s.h * (ry + 0.08));
+              g.quadraticCurveTo(s.w * 0.12, s.h * (ry + 0.12), s.w * 0.24, s.h * ry);
+              g.moveTo(s.w * 0.60, s.h * ry);
+              g.quadraticCurveTo(s.w * 0.80, s.h * (ry + 0.11), s.w, s.h * (ry + 0.05));
+              g.stroke();
+              g.lineWidth = 6;
+            });
+          } else if (s.type === 'bottle') {
+            g.fillStyle = '#181716';
+            g.fillRect(0, 0, s.w, s.h);
+            const shaft = g.createLinearGradient(0, 0, s.w, s.h * 0.8);
+            shaft.addColorStop(0, '#f2eee6');
+            shaft.addColorStop(0.55, '#8a857e');
+            shaft.addColorStop(1, '#181716');
+            g.fillStyle = shaft;
+            g.beginPath();
+            g.moveTo(s.w * 0.12, 0);
+            g.lineTo(s.w * 0.82, 0);
+            g.lineTo(s.w * 0.62, s.h * 0.78);
+            g.lineTo(0, s.h * 0.56);
+            g.closePath();
+            g.fill();
+
+            g.fillStyle = '#252320';
+            g.fillRect(0, s.h * 0.72, s.w, s.h * 0.28);
+            g.fillStyle = '#c8c2b7';
+            g.fillRect(0, s.h * 0.72, s.w, 6);
+
+            g.fillStyle = '#121211';
+            g.beginPath();
+            g.roundRect(s.w * 0.36, s.h * 0.36, s.w * 0.28, s.h * 0.42, 26);
+            g.fill();
+            g.fillRect(s.w * 0.45, s.h * 0.20, s.w * 0.10, s.h * 0.18);
+            g.fillStyle = '#f5f2eb';
+            g.fillRect(s.w * 0.40, s.h * 0.40, 14, s.h * 0.30);
+            g.fillRect(s.w * 0.47, s.h * 0.22, 6, s.h * 0.12);
+          } else if (s.type === 'coast') {
+            const bg = g.createLinearGradient(0, 0, 0, s.h);
+            bg.addColorStop(0, '#dedbd2');
+            bg.addColorStop(0.45, '#b8bcc0');
+            bg.addColorStop(0.46, '#363b40');
+            bg.addColorStop(1, '#14171a');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, s.w, s.h);
+
+            g.strokeStyle = 'rgba(240,238,230,0.45)';
+            for (let y = 0; y < 18; y++) {
+              g.lineWidth = 1.5 + y * 0.22;
+              const py = s.h * 0.48 + Math.pow(y / 17, 1.45) * s.h * 0.50;
+              g.beginPath();
+              g.moveTo(s.w * 0.1, py);
+              g.lineTo(s.w * 0.92, py);
+              g.stroke();
+            }
+            g.fillStyle = '#141517';
+            g.beginPath();
+            g.moveTo(0, s.h * 0.58);
+            g.lineTo(s.w * 0.62, s.h * 0.46);
+            g.lineTo(s.w * 0.62, s.h * 0.52);
+            g.lineTo(0, s.h * 0.72);
+            g.closePath();
+            g.fill();
+            g.fillRect(s.w * 0.57, s.h * 0.26, 26, s.h * 0.21);
+            g.fillStyle = '#f8f6ee';
+            g.fillRect(s.w * 0.58, s.h * 0.28, 10, 14);
+          } else {
+            g.fillStyle = '#ece8df';
+            g.fillRect(0, 0, s.w, s.h);
+            g.fillStyle = '#141414';
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.lineTo(s.w * 0.52, 0);
+            g.lineTo(s.w * 0.18, s.h);
+            g.lineTo(0, s.h);
+            g.closePath();
+            g.fill();
+
+            for (let i = 0; i < 8; i++) {
+              const x = s.w * (0.28 + i * 0.085);
+              const y = s.h * (0.86 - i * 0.085);
+              g.fillStyle = i % 2 === 0 ? '#232220' : '#4a4743';
+              g.fillRect(x, y, s.w - x, s.h * 0.085);
+              g.fillStyle = '#d8d3c9';
+              g.fillRect(x, y, s.w - x, 6);
+            }
+            g.strokeStyle = '#111';
+            g.lineWidth = 10;
+            g.beginPath();
+            g.moveTo(s.w * 0.24, s.h * 0.64);
+            g.lineTo(s.w * 0.96, s.h * 0.08);
+            g.stroke();
+          }
+
+          const blob = await canvasToBlob(c, 'image/jpeg', 0.92);
+          results.push({ blob, width: s.w, height: s.h });
+        }
+        return results;
+      }
+
+      /* =====================================================================
+         6. Application State
+         ===================================================================== */
+      const state = {
+        activeRoom: 'rolls',
+        rolls: [],
+        activeRollId: null,
+        activeFrameIdx: 0,
+        selectedDev: 'SILVER-HC',
+        contactRollId: null,
+        selectedFrameIds: new Set(),
+        viewerFrameId: null,
+        freshRollId: null,
+        viewerUrl: null,
+        gyroEnabled: false,
+        gyroSupported: typeof window.DeviceOrientationEvent !== 'undefined'
+      };
+
+      const tray = {
+        frameId: null,
+        workW: 0,
+        workH: 0,
+        srcRgba: null,
+        developed: null,
+        lumaNorm: null,
+        offCanvas: null,
+        offCtx: null,
+        imgData: null,
+        grid: new Float32Array(GRID_W * GRID_H),
+        progress: 0,
+        fixed: false,
+        glintX: 0.5,
+        glintY: 0.5,
+        glintVx: 0,
+        glintVy: 0,
+        glintAlpha: 1,
+        pointerDown: false,
+        lastPx: 0,
+        lastPy: 0,
+        lastBeta: null,
+        lastGamma: null,
+        dirtyPixels: false,
+        rafId: 0,
+        lastTs: 0,
+        paperRect: { x: 0, y: 0, w: 0, h: 0 }
+      };
+
+      /* =====================================================================
+         7. DOM References
+         ===================================================================== */
+      const dom = {};
+      function bindDom() {
+        const ids = [
+          'header-room-code', 'btn-gyro', 'gyro-label', 'btn-mute',
+          'ico-sound-on', 'ico-sound-off', 'storage-badge',
+          'room-rolls', 'room-tray', 'room-contact',
+          'btn-import-files', 'btn-import-dir', 'btn-dummy-roll',
+          'input-files', 'input-dir', 'rolls-list',
+          'btn-prev-frame', 'btn-next-frame', 'tray-frame-label', 'tray-pct',
+          'tray-canvas', 'tray-fixed-badge', 'tray-empty', 'tray-hint',
+          'btn-fix', 'btn-fix-label', 'btn-tray-next', 'btn-tray-next-label',
+          'btn-contact-prev', 'btn-contact-next', 'contact-roll-name',
+          'contact-sel-count', 'contact-sheet', 'btn-clear-sel',
+          'btn-export', 'btn-export-label', 'shutter-curtain',
+          'viewer-modal', 'viewer-meta', 'viewer-stage', 'viewer-img',
+          'btn-viewer-close', 'btn-viewer-export', 'toast'
+        ];
+        for (const id of ids) {
+          dom[id] = document.getElementById(id);
+        }
+        dom.navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+        dom.devTabs = Array.from(document.querySelectorAll('.dev-tab'));
+      }
+
+      /* =====================================================================
+         8. Helpers
+         ===================================================================== */
+      let toastTimer = 0;
+      function showToast(msg) {
+        dom['toast'].textContent = msg;
+        dom['toast'].classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom['toast'].classList.remove('is-show');
+        }, 2100);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatStamp(ts) {
+        const d = new Date(ts);
+        return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) +
+          ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function getRollById(id) {
+        return state.rolls.find((r) => r.id === id) || null;
+      }
+
+      function getActiveRoll() {
+        return getRollById(state.activeRollId) || state.rolls[0] || null;
+      }
+
+      function getContactRoll() {
+        return getRollById(state.contactRollId) || getActiveRoll();
+      }
+
+      function getMarkedFramesForRoll(roll) {
+        if (!roll) return [];
+        return roll.frames.filter((f) => f.developed && state.selectedFrameIds.has(f.id));
+      }
+
+      function nextRollNumber() {
+        let maxN = 0;
+        for (const r of state.rolls) {
+          if (r.number > maxN) maxN = r.number;
+        }
+        return maxN + 1;
+      }
+
+      /* =====================================================================
+         9. Navigation & Lifecycle
+         ===================================================================== */
+      function switchRoom(roomName) {
+        if (!ROOM_CODES[roomName]) return;
+        state.activeRoom = roomName;
+        dom['header-room-code'].textContent = ROOM_CODES[roomName];
+
+        dom['room-rolls'].classList.toggle('is-active', roomName === 'rolls');
+        dom['room-tray'].classList.toggle('is-active', roomName === 'tray');
+        dom['room-contact'].classList.toggle('is-active', roomName === 'contact');
+
+        dom.navTabs.forEach((tab) => {
+          tab.classList.toggle('is-active', tab.dataset.room === roomName);
+        });
+
+        dom['btn-gyro'].classList.toggle('is-visible', roomName === 'tray' && state.gyroSupported);
+
+        if (roomName === 'tray') {
+          ensureActiveRollSelection();
+          loadCurrentTrayFrame();
+          startTrayLoop();
+        } else {
+          stopTrayLoop();
+          SoundEngine.updateLiquid(0);
+        }
+
+        if (roomName === 'rolls') {
+          renderRollsList();
+        } else if (roomName === 'contact') {
+          if (!state.contactRollId || !getRollById(state.contactRollId)) {
+            const r = getActiveRoll();
+            state.contactRollId = r ? r.id : null;
+          }
+          renderContactSheet();
+        }
+      }
+
+      function ensureActiveRollSelection() {
+        if (!state.rolls.length) {
+          state.activeRollId = null;
+          state.activeFrameIdx = 0;
+          return;
+        }
+        let roll = getRollById(state.activeRollId);
+        if (!roll) {
+          roll = state.rolls[0];
+          state.activeRollId = roll.id;
+          const firstUndev = roll.frames.findIndex((f) => !f.developed);
+          state.activeFrameIdx = firstUndev >= 0 ? firstUndev : 0;
+        } else if (state.activeFrameIdx >= roll.frames.length) {
+          state.activeFrameIdx = Math.max(0, roll.frames.length - 1);
+        }
+      }
+
+      /* =====================================================================
+         10. Room 1: Seal Import & Patrone Shelf
+         ===================================================================== */
+      async function sealFiles(items) {
+        if (!items || !items.length) return;
+        dom['shutter-curtain'].classList.add('is-down');
+        SoundEngine.playShutter();
+        if (navigator.vibrate) {
+          try { navigator.vibrate(12); } catch (_) {}
+        }
+
+        const rollId = 'roll_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const rollNum = nextRollNumber();
+        const frames = [];
+
+        try {
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const blob = item.blob || item;
+            if (!blob || (blob.type && !blob.type.startsWith('image/'))) continue;
+
+            let w = item.width || 0;
+            let h = item.height || 0;
+            if (!w || !h) {
+              try {
+                const bmp = await decodeBlob(blob);
+                w = bmp.width;
+                h = bmp.height;
+                if (typeof bmp.close === 'function') bmp.close();
+              } catch (_) {
+                continue;
+              }
+            }
+
+            const frameId = rollId + '_f' + pad2(frames.length + 1);
+            await StorageAdapter.saveOriginal(frameId, blob, w, h);
+            frames.push({
+              id: frameId,
+              code: pad2(frames.length + 1) + 'A',
+              width: w,
+              height: h,
+              developed: false,
+              devId: 'SILVER-HC',
+              devLevel: 0,
+              thumbDataUrl: ''
+            });
+          }
+
+          if (!frames.length) {
+            showToast('NO VALID IMAGES');
+            return;
+          }
+
+          const roll = {
+            id: rollId,
+            number: rollNum,
+            createdAt: Date.now(),
+            frames
+          };
+          await StorageAdapter.saveRoll(roll);
+          state.rolls.unshift(roll);
+          state.activeRollId = roll.id;
+          state.activeFrameIdx = 0;
+          state.contactRollId = roll.id;
+          state.freshRollId = roll.id;
+          renderRollsList();
+          showToast('ROLL #' + pad2(rollNum) + ' SEALED (' + pad2(frames.length) + ' EXP)');
+        } catch (err) {
+          console.error(err);
+          showToast('SEAL FAILED');
+        } finally {
+          setTimeout(() => {
+            dom['shutter-curtain'].classList.remove('is-down');
+          }, 160);
+        }
+      }
+
+      function renderRollsList() {
+        const list = dom['rolls-list'];
+        list.innerHTML = '';
+
+        if (!state.rolls.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-slot';
+          empty.innerHTML =
+            '<svg class="ico" viewBox="0 0 24 24" style="width:26px;height:26px">' +
+            '<rect x="4" y="6" width="12" height="12"/><path d="M16 9h4v6h-4"/>' +
+            '</svg>' +
+            '<span class="mono">NO ROLLS SEALED</span>';
+          list.appendChild(empty);
+          return;
+        }
+
+        for (const roll of state.rolls) {
+          const devCount = roll.frames.filter((f) => f.developed).length;
+          const total = roll.frames.length;
+          const isDone = devCount === total;
+          const statusText = devCount === 0 ? 'SEALED' : (isDone ? 'DEVELOPED' : devCount + '/' + total + ' DEV');
+          const ledClass = isDone ? 'led-pip' : 'led-pip is-amber';
+
+          const card = document.createElement('div');
+          card.className = 'patrone-card' + (state.freshRollId === roll.id ? ' is-fresh' : '');
+
+          const spool = document.createElement('div');
+          spool.className = 'patrone-spool';
+
+          const bodyBtn = document.createElement('button');
+          bodyBtn.className = 'patrone-body';
+          bodyBtn.type = 'button';
+          bodyBtn.innerHTML =
+            '<div class="patrone-top">' +
+              '<span class="patrone-id">ROLL #' + pad2(roll.number) + '</span>' +
+              '<span class="patrone-status' + (isDone ? ' is-done' : '') + '">' +
+                '<span class="' + ledClass + '"></span><span>' + statusText + '</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="patrone-meta">' +
+              '<span>' + pad2(total) + ' EXP</span>' +
+              '<span>' + formatStamp(roll.createdAt) + '</span>' +
+            '</div>';
+
+          bodyBtn.addEventListener('click', () => {
+            state.activeRollId = roll.id;
+            state.contactRollId = roll.id;
+            const firstUndev = roll.frames.findIndex((f) => !f.developed);
+            if (firstUndev >= 0) {
+              state.activeFrameIdx = firstUndev;
+              switchRoom('tray');
+            } else {
+              switchRoom('contact');
+            }
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'patrone-del';
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'ロール削除');
+          delBtn.innerHTML =
+            '<svg class="ico" viewBox="0 0 24 24">' +
+            '<path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/>' +
+            '</svg>';
+          delBtn.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            await deleteRollById(roll.id);
+          });
+
+          card.appendChild(spool);
+          card.appendChild(bodyBtn);
+          card.appendChild(delBtn);
+          list.appendChild(card);
+        }
+        state.freshRollId = null;
+      }
+
+      async function deleteRollById(rollId) {
+        const roll = getRollById(rollId);
+        if (!roll) return;
+        try {
+          await StorageAdapter.deleteRoll(roll);
+          state.rolls = state.rolls.filter((r) => r.id !== rollId);
+          for (const f of roll.frames) {
+            state.selectedFrameIds.delete(f.id);
+          }
+          if (state.activeRollId === rollId) {
+            state.activeRollId = state.rolls[0] ? state.rolls[0].id : null;
+            state.activeFrameIdx = 0;
+          }
+          if (state.contactRollId === rollId) {
+            state.contactRollId = state.rolls[0] ? state.rolls[0].id : null;
+          }
+          renderRollsList();
+          showToast('ROLL #' + pad2(roll.number) + ' REMOVED');
+        } catch (err) {
+          console.error(err);
+          showToast('DELETE FAILED');
+        }
+      }
+
+      /* =====================================================================
+         11. Room 2: Darkroom Tray & 60fps Chemical Reveal Engine
+         ===================================================================== */
+      function resizeTrayCanvas() {
+        const canvas = dom['tray-canvas'];
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+      }
+
+      async function loadCurrentTrayFrame() {
+        const roll = getActiveRoll();
+        if (!roll || !roll.frames.length) {
+          tray.frameId = null;
+          dom['tray-empty'].classList.add('is-visible');
+          dom['tray-frame-label'].textContent = 'NO ROLL';
+          dom['tray-pct'].textContent = '00%';
+          dom['tray-fixed-badge'].classList.remove('is-visible');
+          dom['btn-fix'].disabled = true;
+          dom['btn-prev-frame'].disabled = true;
+          dom['btn-next-frame'].disabled = true;
+          return;
+        }
+
+        dom['tray-empty'].classList.remove('is-visible');
+        const frame = roll.frames[state.activeFrameIdx];
+        dom['tray-frame-label'].textContent = 'R#' + pad2(roll.number) + ' · ' + frame.code;
+        dom['btn-prev-frame'].disabled = state.activeFrameIdx <= 0;
+        dom['btn-next-frame'].disabled = state.activeFrameIdx >= roll.frames.length - 1;
+
+        const devId = frame.developed ? frame.devId : state.selectedDev;
+        state.selectedDev = devId;
+        updateDevTabsUI(frame.developed);
+
+        tray.frameId = frame.id;
+        tray.fixed = !!frame.developed;
+        tray.progress = frame.developed ? (frame.devLevel || 1) : 0;
+        tray.grid.fill(tray.progress);
+        tray.glintAlpha = tray.fixed ? 0 : 1;
+
+        const rec = await StorageAdapter.getOriginal(frame.id);
+        if (!rec || tray.frameId !== frame.id) return;
+
+        const bmp = await decodeBlob(rec.blob);
+        const scale = Math.min(1, WORK_MAX_DIM / Math.max(bmp.width, bmp.height));
+        const w = Math.max(64, Math.round(bmp.width * scale));
+        const h = Math.max(64, Math.round(bmp.height * scale));
+
+        const srcC = document.createElement('canvas');
+        srcC.width = w;
+        srcC.height = h;
+        const srcCtx = srcC.getContext('2d', { willReadFrequently: true });
+        srcCtx.drawImage(bmp, 0, 0, w, h);
+        if (typeof bmp.close === 'function') bmp.close();
+
+        const srcImg = srcCtx.getImageData(0, 0, w, h);
+        tray.workW = w;
+        tray.workH = h;
+        tray.srcRgba = srcImg.data;
+
+        if (!tray.offCanvas) {
+          tray.offCanvas = document.createElement('canvas');
+          tray.offCtx = tray.offCanvas.getContext('2d');
+        }
+        tray.offCanvas.width = w;
+        tray.offCanvas.height = h;
+        tray.imgData = tray.offCtx.createImageData(w, h);
+
+        recomputeDeveloperBuffer(devId);
+        tray.dirtyPixels = true;
+        updateTrayControlsUI();
+        renderTrayFrame(performance.now());
+      }
+
+      function recomputeDeveloperBuffer(devId) {
+        if (!tray.srcRgba) return;
+        const res = applyDeveloperPixels(tray.srcRgba, tray.workW, tray.workH, devId, 1);
+        tray.developed = res.developed;
+        tray.lumaNorm = res.lumaNorm;
+        tray.dirtyPixels = true;
+      }
+
+      function updateDevTabsUI(locked) {
+        dom.devTabs.forEach((tab) => {
+          const isAct = tab.dataset.dev === state.selectedDev;
+          tab.classList.toggle('is-active', isAct);
+          tab.disabled = locked || (!tray.fixed && tray.progress > 0.01);
+        });
+      }
+
+      function updateTrayControlsUI() {
+        const pct = Math.round(tray.progress * 100);
+        dom['tray-pct'].textContent = pad2(pct) + '%';
+        dom['tray-fixed-badge'].classList.toggle('is-visible', tray.fixed);
+
+        const canFix = !tray.fixed && tray.progress >= 0.4;
+        dom['btn-fix'].disabled = !canFix;
+        dom['btn-fix'].classList.toggle('is-ready', canFix);
+        dom['btn-fix-label'].textContent = tray.fixed ? '定着済み' : '引き上げ FIX';
+
+        const roll = getActiveRoll();
+        const nextUndev = roll ? roll.frames.findIndex((f, idx) => !f.developed && idx !== state.activeFrameIdx) : -1;
+        if (tray.fixed && nextUndev >= 0) {
+          dom['btn-tray-next-label'].textContent = '次の未現像コマ';
+        } else {
+          dom['btn-tray-next-label'].textContent = 'ベタ焼きへ';
+        }
+
+        if (tray.fixed) {
+          dom['tray-hint'].textContent = (DEVELOPERS[state.selectedDev]?.code || 'D-76') + ' FIXED AT ' + pad2(pct) + '%';
+        } else if (tray.progress < 0.02) {
+          dom['tray-hint'].textContent = 'TILT OR DRAG TO AGITATE';
+        } else if (tray.progress < 0.4) {
+          dom['tray-hint'].textContent = 'DEVELOPING LATENT IMAGE...';
+        } else {
+          dom['tray-hint'].textContent = 'READY TO FIX OR CONTINUE';
+        }
+        updateDevTabsUI(tray.fixed);
+      }
+
+      function depositAgitation(normX, normY, amount, radiusCells) {
+        if (tray.fixed || !tray.frameId) return;
+        const cx = normX * (GRID_W - 1);
+        const cy = normY * (GRID_H - 1);
+        const r2 = radiusCells * radiusCells;
+        let sum = 0;
+
+        for (let gy = 0; gy < GRID_H; gy++) {
+          const dy = gy - cy;
+          const row = gy * GRID_W;
+          for (let gx = 0; gx < GRID_W; gx++) {
+            const dx = gx - cx;
+            const d2 = dx * dx + dy * dy;
+            let inc = amount * 0.16;
+            if (d2 < r2) {
+              const falloff = 1 - Math.sqrt(d2) / radiusCells;
+              inc += amount * falloff * 1.15;
+            }
+            const next = Math.min(1, tray.grid[row + gx] + inc);
+            tray.grid[row + gx] = next;
+            sum += next;
+          }
+        }
+
+        const prevPct = Math.round(tray.progress * 100);
+        tray.progress = sum / (GRID_W * GRID_H);
+        tray.dirtyPixels = true;
+
+        const nextPct = Math.round(tray.progress * 100);
+        if (nextPct !== prevPct) {
+          updateTrayControlsUI();
+        }
+        if (tray.progress >= 0.995 && !tray.fixed) {
+          fixCurrentFrame();
+        }
+      }
+
+      async function fixCurrentFrame() {
+        const roll = getActiveRoll();
+        if (!roll || tray.fixed) return;
+        const frame = roll.frames[state.activeFrameIdx];
+        if (!frame) return;
+
+        tray.fixed = true;
+        SoundEngine.updateLiquid(0);
+        SoundEngine.playBell();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([14, 40, 10]); } catch (_) {}
+        }
+
+        updatePaperPixels();
+        const thumbC = document.createElement('canvas');
+        const scale = Math.min(1, THUMB_MAX_DIM / Math.max(tray.workW, tray.workH));
+        thumbC.width = Math.max(48, Math.round(tray.workW * scale));
+        thumbC.height = Math.max(48, Math.round(tray.workH * scale));
+        const tCtx = thumbC.getContext('2d');
+        tCtx.drawImage(tray.offCanvas, 0, 0, thumbC.width, thumbC.height);
+
+        frame.developed = true;
+        frame.devId = state.selectedDev;
+        frame.devLevel = Math.max(0.4, Math.min(1, tray.progress));
+        frame.thumbDataUrl = thumbC.toDataURL('image/jpeg', 0.86);
+
+        await StorageAdapter.saveRoll(roll);
+        updateTrayControlsUI();
+        showToast(frame.code + ' FIXED (' + (DEVELOPERS[frame.devId]?.code || 'D-76') + ')');
+      }
+
+      function updatePaperPixels() {
+        if (!tray.developed || !tray.imgData) return;
+        const w = tray.workW;
+        const h = tray.workH;
+        const dev = tray.developed;
+        const luma = tray.lumaNorm;
+        const dst = tray.imgData.data;
+        const grid = tray.grid;
+        const recipe = DEVELOPERS[state.selectedDev] || DEVELOPERS['SILVER-HC'];
+        const pR = recipe.paper[0], pG = recipe.paper[1], pB = recipe.paper[2];
+
+        const sx = (GRID_W - 1) / w;
+        const sy = (GRID_H - 1) / h;
+
+        for (let y = 0; y < h; y++) {
+          const gyf = y * sy;
+          const gy0 = gyf | 0;
+          const gy1 = gy0 + 1 < GRID_H ? gy0 + 1 : gy0;
+          const fy = gyf - gy0;
+          const r0 = gy0 * GRID_W;
+          const r1 = gy1 * GRID_W;
+          const rowPx = y * w;
+
+          for (let x = 0; x < w; x++) {
+            const gxf = x * sx;
+            const gx0 = gxf | 0;
+            const gx1 = gx0 + 1 < GRID_W ? gx0 + 1 : gx0;
+            const fx = gxf - gx0;
+
+            const v00 = grid[r0 + gx0];
+            const v10 = grid[r0 + gx1];
+            const v01 = grid[r1 + gx0];
+            const v11 = grid[r1 + gx1];
+            const top = v00 + (v10 - v00) * fx;
+            const bot = v01 + (v11 - v01) * fx;
+            const localD = top + (bot - top) * fy;
+
+            const i = rowPx + x;
+            const t = computeRevealFactor(localD, luma[i]);
+
+            const p = i * 4;
+            dst[p] = pR + (dev[p] - pR) * t;
+            dst[p + 1] = pG + (dev[p + 1] - pG) * t;
+            dst[p + 2] = pB + (dev[p + 2] - pB) * t;
+            dst[p + 3] = 255;
+          }
+        }
+        tray.offCtx.putImageData(tray.imgData, 0, 0);
+        tray.dirtyPixels = false;
+      }
+
+      function renderTrayFrame(ts) {
+        const dt = Math.min(0.05, tray.lastTs ? (ts - tray.lastTs) / 1000 : 0.016);
+        tray.lastTs = ts;
+
+        resizeTrayCanvas();
+        const canvas = dom['tray-canvas'];
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+
+        // Enamel tray bottom with molded drainage ribs
+        ctx.fillStyle = '#090A0C';
+        ctx.fillRect(0, 0, cw, ch);
+
+        const ribCount = 5;
+        const ribPadX = Math.round(cw * 0.09);
+        const ribPadY = Math.round(ch * 0.08);
+        for (let r = 0; r < ribCount; r++) {
+          const ry = Math.round(ribPadY + ((ch - ribPadY * 2) / (ribCount - 1)) * r);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+          ctx.fillRect(ribPadX, ry, cw - ribPadX * 2, 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.fillRect(ribPadX, ry + 2, cw - ribPadX * 2, 2);
+        }
+
+        if (!tray.frameId || !tray.offCanvas) return;
+
+        if (tray.dirtyPixels) {
+          updatePaperPixels();
+        }
+
+        const pad = Math.round(Math.min(cw, ch) * 0.085);
+        const availW = Math.max(40, cw - pad * 2);
+        const availH = Math.max(40, ch - pad * 2);
+        const scale = Math.min(availW / tray.workW, availH / tray.workH);
+        const drawW = Math.round(tray.workW * scale);
+        const drawH = Math.round(tray.workH * scale);
+        const drawX = Math.round((cw - drawW) * 0.5);
+        const drawY = Math.round((ch - drawH) * 0.5);
+        tray.paperRect = { x: drawX, y: drawY, w: drawW, h: drawH };
+
+        // Submerged print shadow in enamel bath
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+        ctx.fillRect(drawX + 3, drawY + 4, drawW, drawH);
+
+        // Draw developing baryta paper
+        ctx.drawImage(tray.offCanvas, drawX, drawY, drawW, drawH);
+
+        // Crisp paper cut-edge highlight
+        ctx.strokeStyle = 'rgba(255, 250, 240, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(drawX + 0.5, drawY + 0.5, drawW - 1, drawH - 1);
+
+        // Update liquid physics
+        tray.glintX += tray.glintVx * dt;
+        tray.glintY += tray.glintVy * dt;
+        tray.glintVx *= Math.pow(0.08, dt);
+        tray.glintVy *= Math.pow(0.08, dt);
+        tray.glintX = Math.min(1.1, Math.max(-0.1, tray.glintX));
+        tray.glintY = Math.min(1.1, Math.max(-0.1, tray.glintY));
+
+        const speed = Math.hypot(tray.glintVx, tray.glintVy);
+        if (!tray.fixed) {
+          SoundEngine.updateLiquid(speed * 0.55);
+        }
+
+        if (tray.fixed && tray.glintAlpha > 0) {
+          tray.glintAlpha = Math.max(0, tray.glintAlpha - dt / 0.18);
+        }
+
+        if (tray.glintAlpha > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(drawX, drawY, drawW, drawH);
+          ctx.clip();
+
+          const gx = drawX + tray.glintX * drawW;
+          const gy = drawY + tray.glintY * drawH;
+          const bandR = Math.max(drawW, drawH) * 0.44;
+          const grad = ctx.createLinearGradient(gx - bandR, gy - bandR * 0.45, gx + bandR, gy + bandR * 0.45);
+          const a = 0.15 * tray.glintAlpha;
+          grad.addColorStop(0, 'rgba(255, 242, 224, 0)');
+          grad.addColorStop(0.45, 'rgba(255, 242, 224, ' + a.toFixed(3) + ')');
+          grad.addColorStop(0.52, 'rgba(200, 40, 30, ' + (a * 0.55).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(255, 242, 224, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(drawX, drawY, drawW, drawH);
+
+          // Meniscus surface ripple line
+          ctx.strokeStyle = 'rgba(255, 245, 230, ' + (0.24 * tray.glintAlpha).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(drawX, gy);
+          ctx.quadraticCurveTo(gx, gy - Math.min(18, speed * 14), drawX + drawW, gy + (tray.glintVx * 8));
+          ctx.stroke();
+          ctx.restore();
+        } else if (tray.fixed) {
+          ctx.strokeStyle = 'rgba(224, 138, 52, 0.52)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(drawX - 5, drawY - 5, drawW + 10, drawH + 10);
+        }
+      }
+
+      function startTrayLoop() {
+        if (tray.rafId) return;
+        const tick = (ts) => {
+          if (state.activeRoom !== 'tray' || document.hidden) {
+            tray.rafId = 0;
+            return;
+          }
+          renderTrayFrame(ts);
+          tray.rafId = requestAnimationFrame(tick);
+        };
+        tray.rafId = requestAnimationFrame(tick);
+      }
+
+      function stopTrayLoop() {
+        if (tray.rafId) {
+          cancelAnimationFrame(tray.rafId);
+          tray.rafId = 0;
+        }
+      }
+
+      function handleOrientation(ev) {
+        if (state.activeRoom !== 'tray' || tray.fixed || !tray.frameId) return;
+        const beta = ev.beta;
+        const gamma = ev.gamma;
+        if (beta == null || gamma == null) return;
+        if (tray.lastBeta == null) {
+          tray.lastBeta = beta;
+          tray.lastGamma = gamma;
+          return;
+        }
+        const dBeta = beta - tray.lastBeta;
+        const dGamma = gamma - tray.lastGamma;
+        tray.lastBeta = beta;
+        tray.lastGamma = gamma;
+
+        const mag = Math.hypot(dBeta, dGamma);
+        if (mag < 0.65) return;
+
+        tray.glintVx += dGamma * 0.08;
+        tray.glintVy += dBeta * 0.08;
+        const nx = Math.min(1, Math.max(0, 0.5 + gamma / 60));
+        const ny = Math.min(1, Math.max(0, 0.5 + (beta - 35) / 60));
+        depositAgitation(nx, ny, Math.min(0.065, mag * 0.0085), 8);
+      }
+
+      async function enableGyro() {
+        if (!state.gyroSupported) return;
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const res = await DeviceOrientationEvent.requestPermission();
+            if (res !== 'granted') {
+              showToast('GYRO DENIED · USE TOUCH');
+              return;
+            }
+          }
+          if (!state.gyroEnabled) {
+            window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+            state.gyroEnabled = true;
+            dom['btn-gyro'].classList.add('is-active');
+            dom['gyro-label'].textContent = 'GYRO ON';
+          }
+        } catch (_) {
+          showToast('TOUCH MODE ACTIVE');
+        }
+      }
+
+      function bindTrayPointers() {
+        const c = dom['tray-canvas'];
+        c.addEventListener('pointerdown', (ev) => {
+          if (tray.fixed || !tray.frameId) return;
+          c.setPointerCapture(ev.pointerId);
+          tray.pointerDown = true;
+          tray.lastPx = ev.clientX;
+          tray.lastPy = ev.clientY;
+          if (!state.gyroEnabled && state.gyroSupported && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+            enableGyro();
+          }
+          const rect = c.getBoundingClientRect();
+          const nx = (ev.clientX - rect.left) / rect.width;
+          const ny = (ev.clientY - rect.top) / rect.height;
+          tray.glintX = nx;
+          tray.glintY = ny;
+          depositAgitation(nx, ny, 0.025, 5.5);
+        });
+
+        c.addEventListener('pointermove', (ev) => {
+          if (!tray.pointerDown || tray.fixed || !tray.frameId) return;
+          const dx = ev.clientX - tray.lastPx;
+          const dy = ev.clientY - tray.lastPy;
+          tray.lastPx = ev.clientX;
+          tray.lastPy = ev.clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 1.5) return;
+
+          const rect = c.getBoundingClientRect();
+          const nx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+          const ny = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+          tray.glintVx = (dx / rect.width) * 9;
+          tray.glintVy = (dy / rect.height) * 9;
+          tray.glintX = nx;
+          tray.glintY = ny;
+          depositAgitation(nx, ny, Math.min(0.055, dist * 0.0014), 5.8);
+        });
+
+        const endPointer = () => {
+          tray.pointerDown = false;
+        };
+        c.addEventListener('pointerup', endPointer);
+        c.addEventListener('pointercancel', endPointer);
+      }
+
+      /* =====================================================================
+         12. Room 3: Contact Sheet, Fountain-Pen Mark & Full-Res Export
+         ===================================================================== */
+      function buildFountainPenMarkSvg(maskId) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'ink-mark-svg');
+        svg.setAttribute('viewBox', '0 0 120 96');
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+        const defs = document.createElementNS(ns, 'defs');
+        const mask = document.createElementNS(ns, 'mask');
+        mask.setAttribute('id', maskId);
+
+        // Reveal path flowing counter-clockwise like a real fountain pen nib stroke
+        const revealPath = document.createElementNS(ns, 'path');
+        revealPath.setAttribute('class', 'ink-mask-stroke');
+        revealPath.setAttribute('d', 'M 86 14 C 54 4, 14 14, 10 48 C 7 78, 42 92, 82 86 C 110 81, 118 52, 108 26 C 102 12, 84 8, 66 11');
+        mask.appendChild(revealPath);
+        defs.appendChild(mask);
+        svg.appendChild(defs);
+
+        // Subtle proof-sheet corner crop brackets
+        const crops = document.createElementNS(ns, 'path');
+        crops.setAttribute('class', 'ink-crop-ticks');
+        crops.setAttribute('d', 'M 3 13 V 3 H 13 M 107 3 H 117 V 13 M 3 83 V 93 H 13 M 107 93 H 117 V 83');
+        svg.appendChild(crops);
+
+        // Variable-width calligraphic ribbon (thin hair entry -> heavy weighted downstroke -> tapered exit tail)
+        const ribbon = document.createElementNS(ns, 'path');
+        ribbon.setAttribute('class', 'ink-ribbon-fill');
+        ribbon.setAttribute('mask', 'url(#' + maskId + ')');
+        ribbon.setAttribute(
+          'd',
+          'M 86.5 13.2 ' +
+          'C 60 4.5, 22 9.5, 11.2 35 ' +
+          'C 3.2 54, 11.5 79.5, 39 88.2 ' +
+          'C 68 97.2, 105.5 85.5, 112.5 55.5 ' +
+          'C 117.5 34, 106.5 15.5, 86 11.2 ' +
+          'C 76.5 9.2, 68 10.2, 62.5 12.1 ' +
+          'C 68.5 11.4, 77 11.2, 85.2 13.1 ' +
+          'C 103.2 17.5, 112.2 34.5, 107.6 54.2 ' +
+          'C 101.4 80.5, 67.5 90.8, 41.2 82.8 ' +
+          'C 18.2 75.8, 10.8 54.2, 17.4 36.8 ' +
+          'C 26.2 13.8, 60.5 7.4, 86.2 14.3 Z'
+        );
+        svg.appendChild(ribbon);
+
+        return svg;
+      }
+
+      function updateContactExportBar() {
+        const roll = getContactRoll();
+        const marked = getMarkedFramesForRoll(roll);
+        const count = marked.length;
+        dom['contact-sel-count'].textContent = 'MARK ' + pad2(count);
+        dom['btn-export'].disabled = count === 0;
+        dom['btn-clear-sel'].disabled = count === 0;
+        dom['btn-export-label'].textContent = '原寸書き出し (' + pad2(count) + ')';
+      }
+
+      function renderContactSheet() {
+        const roll = getContactRoll();
+        const sheet = dom['contact-sheet'];
+        sheet.innerHTML = '';
+
+        if (!roll) {
+          dom['contact-roll-name'].textContent = 'NO ROLL';
+          dom['btn-contact-prev'].disabled = true;
+          dom['btn-contact-next'].disabled = true;
+          const empty = document.createElement('div');
+          empty.className = 'empty-slot';
+          empty.innerHTML = '<span class="mono">NO CONTACT SHEET</span>';
+          sheet.appendChild(empty);
+          updateContactExportBar();
+          return;
+        }
+
+        const rIdx = state.rolls.findIndex((r) => r.id === roll.id);
+        dom['contact-roll-name'].textContent = 'ROLL #' + pad2(roll.number);
+        dom['btn-contact-prev'].disabled = rIdx <= 0;
+        dom['btn-contact-next'].disabled = rIdx >= state.rolls.length - 1;
+
+        const strip = document.createElement('div');
+        strip.className = 'film-strip';
+
+        const topS = document.createElement('div');
+        topS.className = 'sprockets';
+        const botS = document.createElement('div');
+        botS.className = 'sprockets';
+        const grid = document.createElement('div');
+        grid.className = 'strip-grid';
+
+        roll.frames.forEach((frame, idx) => {
+          const cell = document.createElement('div');
+          cell.className = 'contact-frame' + (state.selectedFrameIds.has(frame.id) ? ' is-marked' : '');
+          cell.dataset.frameId = frame.id;
+
+          const head = document.createElement('div');
+          head.className = 'frame-num-row';
+          head.innerHTML =
+            '<span>' + frame.code + '</span>' +
+            '<span class="frame-dev-tag">' + (frame.developed ? (DEVELOPERS[frame.devId]?.code || 'D-76') : 'SEALED') + '</span>';
+
+          const win = document.createElement('div');
+          win.className = 'frame-window';
+
+          if (frame.developed && frame.thumbDataUrl) {
+            const img = document.createElement('img');
+            img.src = frame.thumbDataUrl;
+            img.alt = frame.code;
+            win.appendChild(img);
+
+            const expBtn = document.createElement('button');
+            expBtn.className = 'frame-expand-btn';
+            expBtn.type = 'button';
+            expBtn.setAttribute('aria-label', '拡大鑑賞');
+            expBtn.innerHTML =
+              '<svg class="ico" viewBox="0 0 24 24">' +
+              '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>' +
+              '</svg>';
+            expBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openCleanViewer(roll, frame);
+            });
+            win.appendChild(expBtn);
+          } else {
+            const sealed = document.createElement('div');
+            sealed.className = 'frame-sealed-box';
+            sealed.innerHTML = '<span>SEALED</span>';
+            win.appendChild(sealed);
+          }
+
+          const markSvg = buildFountainPenMarkSvg('inkmask_' + frame.id);
+
+          cell.appendChild(head);
+          cell.appendChild(win);
+          cell.appendChild(markSvg);
+
+          cell.addEventListener('click', () => {
+            if (!frame.developed) {
+              state.activeRollId = roll.id;
+              state.activeFrameIdx = idx;
+              switchRoom('tray');
+              return;
+            }
+            if (state.selectedFrameIds.has(frame.id)) {
+              state.selectedFrameIds.delete(frame.id);
+              cell.classList.remove('is-marked');
+            } else {
+              state.selectedFrameIds.add(frame.id);
+              cell.classList.add('is-marked');
+              SoundEngine.playNibStroke();
+            }
+            updateContactExportBar();
+          });
+
+          grid.appendChild(cell);
+        });
+
+        strip.appendChild(topS);
+        strip.appendChild(grid);
+        strip.appendChild(botS);
+        sheet.appendChild(strip);
+        updateContactExportBar();
+      }
+
+      async function renderFullResBlob(frame) {
+        const rec = await StorageAdapter.getOriginal(frame.id);
+        if (!rec) throw new Error('ORIGINAL_MISSING');
+        const bmp = await decodeBlob(rec.blob);
+        const w = bmp.width;
+        const h = bmp.height;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(bmp, 0, 0, w, h);
+        if (typeof bmp.close === 'function') bmp.close();
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const res = applyDeveloperPixels(imgData.data, w, h, frame.devId || 'SILVER-HC', frame.devLevel || 1);
+        imgData.data.set(res.developed);
+        ctx.putImageData(imgData, 0, 0);
+        return canvasToBlob(c, 'image/png', 1);
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      async function exportFrames(framesList, rollNum) {
+        if (!framesList.length) return;
+        showToast('RENDERING FULL-RES...');
+        try {
+          const files = [];
+          for (const frame of framesList) {
+            const blob = await renderFullResBlob(frame);
+            const code = (DEVELOPERS[frame.devId]?.code || 'D76').replace(/[^A-Z0-9]/g, '');
+            const name = 'HALIDE_R' + pad2(rollNum) + '_' + frame.code + '_' + code + '.png';
+            files.push(new File([blob], name, { type: 'image/png' }));
+          }
+
+          if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
+            await navigator.share({ files, title: 'HALIDE Prints' });
+            showToast('SHARED ' + pad2(files.length) + ' PRINTS');
+            return;
+          }
+
+          for (const f of files) {
+            triggerDownload(f, f.name);
+          }
+          showToast('EXPORTED ' + pad2(files.length) + ' PRINTS');
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.error(err);
+          showToast('EXPORT FAILED');
+        }
+      }
+
+      /* =====================================================================
+         13. Clean Viewer Modal
+         ===================================================================== */
+      async function openCleanViewer(roll, frame) {
+        state.viewerFrameId = frame.id;
+        dom['viewer-modal'].classList.remove('is-clean');
+        dom['viewer-modal'].classList.add('is-open');
+        const devCode = DEVELOPERS[frame.devId]?.code || 'D-76';
+        dom['viewer-meta'].textContent =
+          frame.code + ' · ' + devCode + ' · ' + frame.width + '×' + frame.height;
+        dom['viewer-img'].src = frame.thumbDataUrl || '';
+
+        try {
+          const fullBlob = await renderFullResBlob(frame);
+          if (state.viewerFrameId !== frame.id) return;
+          if (state.viewerUrl) URL.revokeObjectURL(state.viewerUrl);
+          state.viewerUrl = URL.createObjectURL(fullBlob);
+          dom['viewer-img'].src = state.viewerUrl;
+        } catch (_) {}
+      }
+
+      function closeCleanViewer() {
+        state.viewerFrameId = null;
+        dom['viewer-modal'].classList.remove('is-open', 'is-clean');
+        if (state.viewerUrl) {
+          URL.revokeObjectURL(state.viewerUrl);
+          state.viewerUrl = null;
+        }
+        dom['viewer-img'].removeAttribute('src');
+      }
+
+      /* =====================================================================
+         14. Boot & Event Wiring (TDZ-safe single entry point)
+         ===================================================================== */
+      async function bootApp() {
+        bindDom();
+        bindTrayPointers();
+
+        dom.navTabs.forEach((tab) => {
+          tab.addEventListener('click', () => switchRoom(tab.dataset.room));
+        });
+
+        dom['btn-mute'].addEventListener('click', () => {
+          const next = !SoundEngine.isMuted();
+          SoundEngine.setMuted(next);
+          dom['btn-mute'].classList.toggle('is-on', !next);
+          dom['ico-sound-on'].style.display = next ? 'none' : '';
+          dom['ico-sound-off'].style.display = next ? '' : 'none';
+        });
+
+        dom['btn-gyro'].addEventListener('click', enableGyro);
+
+        dom['btn-import-files'].addEventListener('click', () => {
+          dom['input-files'].value = '';
+          dom['input-files'].click();
+        });
+        dom['btn-import-dir'].addEventListener('click', () => {
+          dom['input-dir'].value = '';
+          dom['input-dir'].click();
+        });
+        dom['input-files'].addEventListener('change', (ev) => {
+          const files = Array.from(ev.target.files || []);
+          if (files.length) sealFiles(files);
+        });
+        dom['input-dir'].addEventListener('change', (ev) => {
+          const files = Array.from(ev.target.files || []);
+          if (files.length) sealFiles(files);
+        });
+        dom['btn-dummy-roll'].addEventListener('click', async () => {
+          const dummies = await generateDummyFrames();
+          await sealFiles(dummies);
+        });
+
+        dom.devTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            if (tray.fixed || tray.progress > 0.01) return;
+            state.selectedDev = tab.dataset.dev;
+            recomputeDeveloperBuffer(state.selectedDev);
+            updateTrayControlsUI();
+            renderTrayFrame(performance.now());
+          });
+        });
+
+        dom['btn-prev-frame'].addEventListener('click', () => {
+          if (state.activeFrameIdx > 0) {
+            state.activeFrameIdx -= 1;
+            loadCurrentTrayFrame();
+          }
+        });
+        dom['btn-next-frame'].addEventListener('click', () => {
+          const roll = getActiveRoll();
+          if (roll && state.activeFrameIdx < roll.frames.length - 1) {
+            state.activeFrameIdx += 1;
+            loadCurrentTrayFrame();
+          }
+        });
+        dom['btn-fix'].addEventListener('click', fixCurrentFrame);
+        dom['btn-tray-next'].addEventListener('click', () => {
+          const roll = getActiveRoll();
+          if (tray.fixed && roll) {
+            const nextUndev = roll.frames.findIndex((f, idx) => !f.developed && idx !== state.activeFrameIdx);
+            if (nextUndev >= 0) {
+              state.activeFrameIdx = nextUndev;
+              loadCurrentTrayFrame();
+              return;
+            }
+          }
+          switchRoom('contact');
+        });
+
+        dom['btn-contact-prev'].addEventListener('click', () => {
+          const rIdx = state.rolls.findIndex((r) => r.id === state.contactRollId);
+          if (rIdx > 0) {
+            state.contactRollId = state.rolls[rIdx - 1].id;
+            renderContactSheet();
+          }
+        });
+        dom['btn-contact-next'].addEventListener('click', () => {
+          const rIdx = state.rolls.findIndex((r) => r.id === state.contactRollId);
+          if (rIdx >= 0 && rIdx < state.rolls.length - 1) {
+            state.contactRollId = state.rolls[rIdx + 1].id;
+            renderContactSheet();
+          }
+        });
+        dom['btn-clear-sel'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (roll) {
+            for (const f of roll.frames) state.selectedFrameIds.delete(f.id);
+          }
+          document.querySelectorAll('.contact-frame.is-marked').forEach((el) => {
+            el.classList.remove('is-marked');
+          });
+          updateContactExportBar();
+        });
+        dom['btn-export'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (!roll) return;
+          const chosen = getMarkedFramesForRoll(roll);
+          exportFrames(chosen, roll.number);
+        });
+
+        dom['viewer-stage'].addEventListener('click', () => {
+          dom['viewer-modal'].classList.toggle('is-clean');
+        });
+        dom['btn-viewer-close'].addEventListener('click', closeCleanViewer);
+        dom['btn-viewer-export'].addEventListener('click', () => {
+          const roll = getContactRoll();
+          if (!roll || !state.viewerFrameId) return;
+          const frame = roll.frames.find((f) => f.id === state.viewerFrameId);
+          if (frame) exportFrames([frame], roll.number);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            stopTrayLoop();
+            SoundEngine.suspend();
+          } else if (state.activeRoom === 'tray') {
+            startTrayLoop();
+          }
+        });
+        window.addEventListener('resize', () => {
+          if (state.activeRoom === 'tray') renderTrayFrame(performance.now());
+        });
+
+        const persisted = await StorageAdapter.requestPersist();
+        dom['storage-badge'].textContent = persisted ? 'IDB PERSISTED' : 'IDB LOCAL';
+        try {
+          state.rolls = await StorageAdapter.getAllRolls();
+          if (state.rolls.length) {
+            state.activeRollId = state.rolls[0].id;
+            state.contactRollId = state.rolls[0].id;
+          }
+        } catch (err) {
+          console.error(err);
+          dom['storage-badge'].textContent = 'IDB ERROR';
+        }
+        renderRollsList();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+      } else {
+        bootApp();
+      }
+    })();
+  </script>
+</body>
+</html>
