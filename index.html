@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0B0C0E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>HALIDE — Darkroom Instrument</title>
   <style>
     :root {
@@ -3199,6 +3202,11 @@
           dom['storage-badge'].textContent = 'IDB ERROR';
         }
         renderRollsList();
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((reg) => reg.update().catch(() => {}))
+            .catch(() => {});
+        }
       }
 
       if (document.readyState === 'loading') {
